@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#8C6F56" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TOEIC 780+" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>TOEIC 780+ 衝刺學習中樞（2026/12/29 – 2027/01/31）</title>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            milk: {
+              bg: '#F7F3EE',
+              card: '#FFFDF9',
+              sub: '#EFE8DF',
+              border: '#E2D6C8',
+              accent: '#8C6F56',
+              accentHover: '#745B46',
+              text: '#2F2A26',
+              muted: '#73685F',
+            },
+            sage: {
+              DEFAULT: '#6E8272',
+              dark: '#57695B',
+              light: '#E6EFE8',
+              border: '#C8DACB',
+            },
+            terracotta: {
+              DEFAULT: '#B85C4F',
+              light: '#F9ECEA',
+              border: '#EBCAC5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F3EE;
+      color: #2F2A26;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFE8DF;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C5B4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8A38E;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .task-card {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .task-card.completed {
+      background-color: #F4F7F4;
+      border-color: #C8DACB;
+    }
+    /* Hide number input arrows for cleaner stat boxes */
+    input[type='number'].no-spin::-webkit-inner-spin-button,
+    input[type='number'].no-spin::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'].no-spin {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 頂部總覽儀表板 ==================== -->
+  <header class="bg-milk-card border-b border-milk-border sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <!-- Top Row -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-milk-sub border border-milk-border flex items-center justify-center shrink-0 text-milk-accent">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              <path d="M9 10l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-milk-text">TOEIC 780+ 衝刺學習中樞</h1>
+            <p class="text-xs sm:text-sm text-milk-muted mt-0.5">34 天個人化作戰計畫（2026/12/29 – 2027/01/31）</p>
+          </div>
+        </div>
+
+        <!-- Countdown & Actions -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-milk-sub border border-milk-border">
+            <svg class="w-4 h-4 text-milk-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span class="text-xs sm:text-sm font-medium text-milk-muted">距離考試</span>
+            <span id="countdown-days" class="text-sm sm:text-base font-bold text-milk-accent">--</span>
+            <span class="text-xs sm:text-sm font-medium text-milk-muted">天</span>
+          </div>
+
+          <button id="btn-jump-today" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-milk-card border border-milk-border text-milk-text hover:bg-milk-sub transition-colors">
+            <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <circle cx="12" cy="15" r="1.5" fill="currentColor" />
+            </svg>
+            跳至今日
+          </button>
+
+          <button id="btn-open-vocab-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-milk-accent text-white hover:bg-milk-accentHover transition-colors shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>自製單字 App</span>
+          </button>
+
+          <button id="btn-open-sync-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-milk-card border border-milk-border text-milk-text hover:bg-milk-sub transition-colors" title="電腦／手機跨裝置雲端同步與備份">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-milk-border"></span>
+            <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span>跨裝置同步</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: Progress & Tabs -->
+      <div class="mt-4 pt-3.5 border-t border-milk-border/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex-1 max-w-xl">
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+            <span class="font-medium text-milk-muted flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              34 天整體完成進度
+            </span>
+            <span class="font-semibold text-milk-text">
+              <span id="overall-percent">0%</span>
+              <span class="text-milk-muted font-normal ml-1">(<span id="overall-completed">0</span> / <span id="overall-total">0</span> 項任務)</span>
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-milk-sub rounded-full overflow-hidden border border-milk-border/60">
+            <div id="overall-progress-bar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="inline-flex p-1 rounded-xl bg-milk-sub border border-milk-border self-start md:self-auto">
+          <button id="tab-schedule" type="button" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-milk-card text-milk-text shadow-sm transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-milk-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            每日衝刺課表
+          </button>
+          <button id="tab-tracker" type="button" class="tab-btn px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-milk-muted hover:text-milk-text transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+            </svg>
+            模考分數追蹤 / 資源總覽
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===== VIEW 1: 每日衝刺課表 ===== -->
+    <section id="view-schedule" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左側：34 天完整賽程表 -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-milk-card rounded-2xl border border-milk-border shadow-sm overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-milk-border bg-milk-sub/40">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-milk-text flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-milk-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              34 天賽程表
+            </h2>
+            <span id="phase-count-label" class="text-xs text-milk-muted">共 34 天</span>
+          </div>
+          <div id="phase-filters" class="flex flex-wrap gap-1.5">
+            <button data-phase="all" class="phase-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-milk-accent text-white transition-colors">全部</button>
+            <button data-phase="1" class="phase-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-milk-card border border-milk-border text-milk-muted hover:text-milk-text transition-colors">階段 1 喚醒</button>
+            <button data-phase="2" class="phase-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-milk-card border border-milk-border text-milk-muted hover:text-milk-text transition-colors">階段 2 破關</button>
+            <button data-phase="3" class="phase-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-milk-card border border-milk-border text-milk-muted hover:text-milk-text transition-colors">階段 3 實戰</button>
+            <button data-phase="4" class="phase-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-milk-card border border-milk-border text-milk-muted hover:text-milk-text transition-colors">階段 4 收斂</button>
+          </div>
+        </div>
+
+        <div id="schedule-list" class="flex lg:flex-col gap-2 p-3 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto lg:max-h-[calc(100vh-270px)] no-scrollbar">
+          <!-- JS 動態渲染 -->
+        </div>
+      </aside>
+
+      <!-- 右側：當日練習控制台 + 實戰配速計時器 -->
+      <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-6">
+
+        <!-- 當日練習主卡片 -->
+        <div class="bg-milk-card rounded-2xl border border-milk-border shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-milk-border bg-gradient-to-r from-milk-card to-milk-sub/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="detail-phase-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-milk-sub text-milk-accent border border-milk-border">第一階段：喚醒期</span>
+                <span id="detail-theme-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sage-light text-sage-dark border border-sage-border">聽力主場</span>
+                <span id="detail-today-pill" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-milk-accent text-white">今日進度</span>
+              </div>
+              <div id="detail-speed-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-milk-card border border-milk-border text-milk-text shadow-sm">
+                <svg class="w-3.5 h-3.5 text-milk-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span id="detail-speed-text">建議聽力倍速：1.2x</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h2 id="detail-date-title" class="text-2xl sm:text-3xl font-bold text-milk-text tracking-tight">2026/12/30（三）</h2>
+                <p id="detail-goal" class="text-sm sm:text-base text-milk-muted mt-1.5 leading-relaxed">當日重點目標說明</p>
+              </div>
+              <!-- 當日完成度與刷題統計 -->
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <div id="detail-day-accuracy" class="hidden items-center gap-1.5 bg-milk-card px-3 py-2 rounded-xl border border-milk-border text-xs">
+                  <span class="text-milk-muted">當日刷題</span>
+                  <span id="detail-day-accuracy-val" class="font-bold text-sage-dark">--</span>
+                </div>
+                <div class="flex items-center gap-2 bg-milk-card px-3.5 py-2 rounded-xl border border-milk-border">
+                  <span class="text-xs text-milk-muted">當日進度</span>
+                  <span id="detail-day-progress" class="text-sm font-bold text-sage-dark">0 / 3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 當日待辦任務清單 -->
+          <div id="detail-tasks-container" class="p-5 sm:p-6 space-y-4">
+            <!-- JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 實戰配速計時器 -->
+        <div class="bg-milk-card rounded-2xl border border-milk-border shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-milk-border bg-milk-sub/40 flex items-center justify-between cursor-pointer" id="timer-toggle-header">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-milk-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="8" />
+                <path d="M12 9v4l2 2" />
+                <path d="M5 3 2 6" />
+                <path d="m22 6-3-3" />
+                <line x1="12" y1="2" x2="12" y2="5" />
+              </svg>
+              <div>
+                <h3 class="text-sm font-bold text-milk-text">多益實戰配速計時器</h3>
+                <p class="text-xs text-milk-muted">嚴格執行 Part 5/6 壓縮配速與 Part 7 題組計時</p>
+              </div>
+            </div>
+            <button type="button" id="btn-collapse-timer" class="p-1.5 rounded-lg hover:bg-milk-sub text-milk-muted transition-transform">
+              <svg id="timer-chevron" class="w-5 h-5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="timer-body" class="p-5 sm:p-6">
+            <div class="flex flex-wrap gap-2 mb-5">
+              <button type="button" data-minutes="7" data-label="Part 5 限時衝刺" class="timer-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-milk-sub text-milk-text border border-milk-border hover:bg-milk-accent hover:text-white hover:border-milk-accent transition-colors">Part 5 (7分)</button>
+              <button type="button" data-minutes="8" data-label="Part 6 限時衝刺" class="timer-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-milk-sub text-milk-text border border-milk-border hover:bg-milk-accent hover:text-white hover:border-milk-accent transition-colors">Part 6 (8分)</button>
+              <button type="button" data-minutes="10" data-label="Part 7 雙/三篇題組" class="timer-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-milk-sub text-milk-text border border-milk-border hover:bg-milk-accent hover:text-white hover:border-milk-accent transition-colors">Part 7 題組 (10分)</button>
+              <button type="button" data-minutes="75" data-label="閱讀全回實戰" class="timer-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-milk-sub text-milk-text border border-milk-border hover:bg-milk-accent hover:text-white hover:border-milk-accent transition-colors">閱讀全回 (75分)</button>
+              <button type="button" data-minutes="120" data-label="全真模考 200 題" class="timer-preset px-3 py-1.5 rounded-xl text-xs font-semibold bg-milk-sub text-milk-text border border-milk-border hover:bg-milk-accent hover:text-white hover:border-milk-accent transition-colors">全真模考 (120分)</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-milk-bg border border-milk-border">
+              <div class="text-center sm:text-left">
+                <div id="timer-mode-label" class="text-xs font-medium text-milk-muted mb-0.5">Part 5 限時衝刺</div>
+                <div id="timer-display" class="text-4xl sm:text-5xl font-bold tracking-wider text-milk-text font-mono">07:00</div>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button id="btn-timer-start" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage text-white hover:bg-sage-dark transition-colors shadow-sm">
+                  <svg id="timer-play-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span id="timer-start-text">開始計時</span>
+                </button>
+                <button id="btn-timer-reset" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-milk-card border border-milk-border text-milk-text hover:bg-milk-sub transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  重設
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== VIEW 2: 模考分數追蹤 / 資源總覽 ===== -->
+    <section id="view-tracker" class="hidden space-y-6">
+
+      <!-- 上半部：模考成績與配速紀錄 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <div class="lg:col-span-5 bg-milk-card rounded-2xl border border-milk-border shadow-sm p-5 sm:p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-sage-light text-sage-dark flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-milk-text">新增 EasyTest 模考紀錄</h2>
+              <p class="text-xs text-milk-muted">追蹤分數突破 780 與 Part 7 剩餘題數壓縮</p>
+            </div>
+          </div>
+
+          <form id="mock-record-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-milk-muted mb-1">測驗日期</label>
+                <input type="date" id="mock-date" required class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-milk-muted mb-1">模考回數 / 名稱</label>
+                <input type="text" id="mock-round" placeholder="例：EasyTest 第 1 回" required class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-milk-muted mb-1">聽力分數 (5–495)</label>
+                <input type="number" id="mock-listening" min="5" max="495" step="5" placeholder="例：390" required class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-milk-muted mb-1">閱讀分數 (5–495)</label>
+                <input type="number" id="mock-reading" min="5" max="495" step="5" placeholder="例：400" required class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-milk-muted mb-1">Part 5+6 總耗時 (分鐘)</label>
+                <input type="number" id="mock-p56" min="1" max="75" placeholder="目標 <= 18" required class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-milk-muted mb-1">Part 7 未寫完題數</label>
+                <input type="number" id="mock-p7-left" min="0" max="54" placeholder="目標 <= 5" required class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-milk-muted mb-1">檢討備註（英澳腔、恍神點、配速檢討）</label>
+              <textarea id="mock-notes" rows="2" placeholder="例：Part 3 英國腔漏聽兩題，Part 5 花了 12 分鐘偏慢..." class="w-full px-3 py-2 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-milk-accent hover:bg-milk-accentHover text-white font-semibold text-sm transition-colors shadow-sm">
+              儲存模考紀錄
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-milk-card rounded-2xl border border-milk-border shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-milk-text">歷次模考分數與配速追蹤</h2>
+              <p class="text-xs text-milk-muted">目標門檻：<span class="font-semibold text-sage-dark">780 分</span>（安全緩衝 800+）</p>
+            </div>
+            <div id="mock-best-badge" class="px-3 py-1.5 rounded-xl bg-milk-sub border border-milk-border text-xs font-semibold text-milk-text">
+              尚無紀錄
+            </div>
+          </div>
+
+          <div id="mock-records-list" class="space-y-3">
+            <!-- JS 動態渲染 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 下半部：所有學習資源快速入口（含自訂資源管理） -->
+      <div class="bg-milk-card rounded-2xl border border-milk-border shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-milk-sub text-milk-accent flex items-center justify-center border border-milk-border">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-milk-text">所有學習資源快速入口</h2>
+              <p class="text-xs text-milk-muted">包含預設資源與你自行新增的網站 / YouTube 影片清單</p>
+            </div>
+          </div>
+          <button id="btn-add-global-resource" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-milk-accent text-white hover:bg-milk-accentHover transition-colors shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            新增常用資源
+          </button>
+        </div>
+
+        <div id="resources-hub-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          <!-- JS 動態渲染 -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== 自製單字 App 連結設定 Modal ==================== -->
+  <div id="vocab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-milk-card w-full max-w-md rounded-2xl border border-milk-border shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-milk-border flex items-center justify-between bg-milk-sub/40">
+        <h3 class="text-base font-bold text-milk-text">設定自製單字 App 連結</h3>
+        <button id="btn-close-vocab-modal" type="button" class="p-1 rounded-lg text-milk-muted hover:bg-milk-sub">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-milk-muted leading-relaxed">
+          貼上你自己製作的單字 App 網址（例如 Vercel、GitHub Pages 或 Notion 連結）。儲存後，每天任務裡的「開啟自製單字 App」按鈕就能一鍵直達。
+        </p>
+        <div>
+          <label for="input-vocab-url" class="block text-xs font-semibold text-milk-text mb-1.5">單字 App 網址 (URL)</label>
+          <input type="url" id="input-vocab-url" placeholder="https://your-vocab-app.com" class="w-full px-3.5 py-2.5 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btn-cancel-vocab" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-milk-muted hover:bg-milk-sub transition-colors">取消</button>
+          <button id="btn-save-vocab" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold bg-milk-accent hover:bg-milk-accentHover text-white transition-colors shadow-sm">儲存連結</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 新增 / 管理任務資源 Modal（支援 YouTube 嵌入） ==================== -->
+  <div id="resource-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-milk-card w-full max-w-lg rounded-2xl border border-milk-border shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-milk-border flex items-center justify-between bg-milk-sub/40">
+        <div>
+          <h3 id="resource-modal-title" class="text-base font-bold text-milk-text">加入任務資源 / YouTube 影片</h3>
+          <p id="resource-modal-subtitle" class="text-xs text-milk-muted mt-0.5">貼上網站連結或 YouTube 影片/播放清單網址</p>
+        </div>
+        <button id="btn-close-resource-modal" type="button" class="p-1 rounded-lg text-milk-muted hover:bg-milk-sub">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="resource-modal-form" class="p-5 space-y-4">
+        <!-- 快速選取已儲存資源（僅在單一任務模式顯示） -->
+        <div id="quick-pick-wrapper" class="hidden">
+          <label for="select-quick-resource" class="block text-xs font-semibold text-milk-text mb-1.5">從現有資源庫快速選取（選填）</label>
+          <select id="select-quick-resource" class="w-full px-3.5 py-2.5 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent">
+            <option value="">-- 自行輸入下方網址，或從清單挑選 --</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="input-res-url" class="block text-xs font-semibold text-milk-text mb-1.5">資源網址 / YouTube 連結 <span class="text-terracotta">*</span></label>
+          <input type="text" id="input-res-url" required placeholder="https://www.youtube.com/watch?v=... 或任意網站網址" class="w-full px-3.5 py-2.5 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+          <div id="yt-detect-hint" class="mt-1.5 text-xs hidden"></div>
+        </div>
+
+        <div>
+          <label for="input-res-name" class="block text-xs font-semibold text-milk-text mb-1.5">資源顯示名稱</label>
+          <input type="text" id="input-res-name" placeholder="例：Part 3 英國腔精聽回放（留空則自動命名）" class="w-full px-3.5 py-2.5 rounded-xl bg-milk-bg border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+        </div>
+
+        <div id="save-global-checkbox-wrapper" class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="checkbox-save-global" class="w-4 h-4 rounded accent-milk-accent" />
+          <label for="checkbox-save-global" class="text-xs text-milk-muted select-none cursor-pointer">同時儲存到「常用資源庫」，方便其他天重複套用</label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-milk-border/60">
+          <button id="btn-cancel-resource" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-milk-muted hover:bg-milk-sub transition-colors">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-milk-accent hover:bg-milk-accentHover text-white transition-colors shadow-sm">加入資源</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 跨裝置雲端同步 / 備份 Modal ==================== -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-milk-card w-full max-w-lg rounded-2xl border border-milk-border shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-milk-border flex items-center justify-between bg-milk-sub/40 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-milk-text">電腦／手機 跨裝置同步</h3>
+          <p class="text-xs text-milk-muted mt-0.5">支援 GitHub Gist 自動同步，或手動匯出／匯入備份</p>
+        </div>
+        <button id="btn-close-sync-modal" type="button" class="p-1 rounded-lg text-milk-muted hover:bg-milk-sub">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto">
+        <!-- GitHub Gist 自動同步 -->
+        <div class="p-4 rounded-2xl bg-milk-bg/70 border border-milk-border space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-milk-text">GitHub Gist 自動同步（推薦）</h4>
+            <span id="gist-sync-state" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-milk-sub text-milk-muted">未連線</span>
+          </div>
+          <p class="text-xs text-milk-muted leading-relaxed">
+            到 GitHub 建立一組只需勾選 <code class="px-1 py-0.5 rounded bg-milk-sub text-milk-text">gist</code> 權限的 Personal Access Token（Classic），首次留空 Gist ID 按「儲存設定並上傳」；手機端貼上同一組 Token 與 Gist ID 即可自動雙向同步。
+          </p>
+          <div>
+            <label for="input-gist-token" class="block text-xs font-semibold text-milk-text mb-1">GitHub Token</label>
+            <input type="password" id="input-gist-token" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-milk-card border border-milk-border text-sm text-milk-text focus:outline-none focus:border-milk-accent" />
+          </div>
+          <div>
+            <label for="input-gist-id" class="block text-xs font-semibold text-milk-text mb-1">Gist ID（首次可留空，系統會自動建立私密 Gist）</label>
+            <input type="text" id="input-gist-id" placeholder="例：a1b2c3d4e5f6..." class="w-full px-3 py-2 rounded-xl bg-milk-card border border-milk-border text-sm text-milk-text font-mono focus:outline-none focus:border-milk-accent" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btn-gist-push" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors shadow-xs">儲存設定並上傳</button>
+            <button id="btn-gist-pull" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-milk-card border border-milk-border text-milk-text hover:bg-milk-sub transition-colors">從雲端拉取覆蓋</button>
+            <button id="btn-gist-clear" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-milk-muted hover:text-terracotta transition-colors ml-auto">解除綁定</button>
+          </div>
+        </div>
+
+        <!-- 手動備份 / 還原 -->
+        <div class="p-4 rounded-2xl bg-milk-bg/70 border border-milk-border space-y-3">
+          <h4 class="text-sm font-bold text-milk-text">手動備份與還原（JSON）</h4>
+          <p class="text-xs text-milk-muted">若不想設 Token，可一鍵匯出進度檔傳到手機匯入還原。</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-milk-accent text-white hover:bg-milk-accentHover transition-colors">下載 JSON 備份</button>
+            <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-milk-card border border-milk-border text-milk-text hover:bg-milk-sub transition-colors cursor-pointer">
+              匯入 JSON 還原
+              <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Toast 提示訊息 ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-milk-text text-milk-card px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <svg class="w-4 h-4 text-sage-light shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span id="toast-message">已儲存</span>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript 邏輯 ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------
+      // 1. 預設外部學習資源
+      // ---------------------------------------------------------
+      const DEFAULT_RESOURCES = {
+        nghe990: {
+          id: 'nghe990',
+          name: 'Nghe990 (YouTube)',
+          category: '平日聽力專攻',
+          desc: '專刷 Part 2、3、4 單一題型，適合開 1.2x 倍速練抗恍神與預讀。',
+          url: 'https://www.youtube.com/@nghe990'
+        },
+        eee: {
+          id: 'eee',
+          name: 'English Exam Essentials',
+          category: '100 題完整聽力',
+          desc: '附答案與逐字稿的完整聽力模考，適合週末補強與英澳腔跟讀。',
+          url: 'https://www.youtube.com/@englishexamessentials'
+        },
+        testSucceed: {
+          id: 'testSucceed',
+          name: 'TEST SUCCEED TOEIC',
+          category: '新制聽力實戰',
+          desc: '更新頻率高的新制聽力與閱讀測驗影片，適合當額外耐力訓練。',
+          url: 'https://www.youtube.com/@TESTSUCCEED-toeic'
+        },
+        study4: {
+          id: 'study4',
+          name: 'STUDY4',
+          category: '平日閱讀計時',
+          desc: '支援自選 Part 計時刷題與線上螢光筆，練 Part 5/6/7 配速首選。',
+          url: 'https://study4.com/'
+        },
+        parroto: {
+          id: 'parroto',
+          name: 'Parroto',
+          category: '單項 / 完整刷題',
+          desc: '清爽介面，比照官方題型與計分，適合平日拆解 Part 5–7 練習。',
+          url: 'https://parroto.app/zh-TW/exams/toeic'
+        },
+        easytest: {
+          id: 'easytest',
+          name: '政大 EasyTest 平台',
+          category: '週末全真模考主力',
+          desc: '200 題完整新制模考與詳解，搭配紙本答案卡模擬真實考場。',
+          url: 'https://easytest.lib.nccu.edu.tw/'
+        },
+        vocabApp: {
+          id: 'vocabApp',
+          name: '自製單字 App',
+          category: '零碎時間複習',
+          desc: '專屬錯字與英澳腔高頻字庫，點擊可一鍵直達你設定的網址。',
+          url: ''
+        }
+      };
+
+      const PHASE_NAMES = {
+        1: '第一階段：喚醒期 (12/29–1/3)',
+        2: '第二階段：破關期 (1/4–1/17)',
+        3: '第三階段：實戰期 (1/18–1/24)',
+        4: '第四階段：收斂期 (1/25–1/31)'
+      };
+
+      const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+      // ---------------------------------------------------------
+      // 2. 工具函式：安全跳脫與 YouTube 網址解析
+      // ---------------------------------------------------------
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeUrl(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      /**
+       * 解析 YouTube 影片或播放清單網址，回傳可嵌入的 embedUrl（若為頻道首頁則回傳 null）
+       */
+      function parseYouTubeEmbed(rawUrl) {
+        try {
+          const url = new URL(normalizeUrl(rawUrl));
+          const host = url.hostname.replace(/^www\./, '').toLowerCase();
+          if (
+            host !== 'youtube.com' &&
+            host !== 'm.youtube.com' &&
+            host !== 'youtu.be' &&
+            host !== 'youtube-nocookie.com'
+          ) {
+            return null;
+          }
+
+          let videoId = '';
+          const listId = url.searchParams.get('list') || '';
+
+          if (host === 'youtu.be') {
+            videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+          } else if (url.pathname === '/watch') {
+            videoId = url.searchParams.get('v') || '';
+          } else if (
+            url.pathname.startsWith('/embed/') ||
+            url.pathname.startsWith('/shorts/') ||
+            url.pathname.startsWith('/live/')
+          ) {
+            videoId = url.pathname.split('/')[2] || '';
+          }
+
+          if (videoId && /^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+            const params = new URLSearchParams();
+            if (listId) params.set('list', listId);
+            const t = url.searchParams.get('t') || url.searchParams.get('start');
+            if (t) {
+              const sec = parseInt(String(t).replace(/s$/i, ''), 10);
+              if (!isNaN(sec) && sec > 0) params.set('start', String(sec));
+            }
+            const qs = params.toString();
+            return {
+              type: 'video',
+              embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}${qs ? '?' + qs : ''}`
+            };
+          }
+
+          if (listId && /^[a-zA-Z0-9_-]+$/.test(listId)) {
+            return {
+              type: 'playlist',
+              embedUrl: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(listId)}`
+            };
+          }
+
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 3. 產生 34 天完整課表（任務標題精簡為 Part 幾）
+      // ---------------------------------------------------------
+      function buildScheduleData() {
+        const days = [];
+        const start = new Date(2026, 11, 29);
+        const end = new Date(2027, 0, 31);
+
+        let curr = new Date(start);
+        while (curr <= end) {
+          const yyyy = curr.getFullYear();
+          const mm = String(curr.getMonth() + 1).padStart(2, '0');
+          const dd = String(curr.getDate()).padStart(2, '0');
+          const dateStr = `${yyyy}-${mm}-${dd}`;
+          const displayDate = `${yyyy}/${mm}/${dd}`;
+          const shortDate = `${parseInt(mm, 10)}/${parseInt(dd, 10)}`;
+          const dow = curr.getDay();
+          const weekday = WEEKDAYS[dow];
+
+          let phase = 1;
+          if (dateStr >= '2027-01-04' && dateStr <= '2027-01-17') phase = 2;
+          else if (dateStr >= '2027-01-18' && dateStr <= '2027-01-24') phase = 3;
+          else if (dateStr >= '2027-01-25') phase = 4;
+
+          let theme = '';
+          let goal = '';
+          let speed = '';
+          let tasks = [];
+
+          // --- 第一階段：喚醒期 ---
+          if (phase === 1) {
+            if (dateStr === '2026-12-29' || dateStr === '2026-12-31') {
+              theme = '閱讀主場';
+              speed = '維持語感 1.1–1.2x';
+              goal = '喚醒閱讀掃描手感，練 Part 6 壓縮時間與 Part 7 先看題幹再定位。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 6 + Part 7',
+                  desc: 'Part 6 限時 8 分鐘 ＋ Part 7 雙/三篇先看題幹掃描定位，檢討同義替換。',
+                  links: ['study4', 'parroto'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 2',
+                  desc: '練 1 組應答，專注聽開頭疑問詞（Wh- / Yes-No）與間接回答，防止恍神。',
+                  links: ['nghe990'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '自製單字 App 複習 10 分鐘，收錄今日刷題生字與商務高頻字。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2026-12-30' || dateStr === '2027-01-01') {
+              theme = '聽力主場';
+              speed = '建議聽力倍速：1.2x';
+              goal = dateStr === '2027-01-01'
+                ? '【元旦可彈性調整】維持 1.2x 耳朵熱度，專攻 Part 3/4 預讀題幹與英澳腔跟讀。'
+                : '用 1.2x 倍速喚醒耳朵，專攻 Part 3/4 預讀題幹與英澳腔變音字。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 3 + Part 4',
+                  desc: '1.2x 倍速練預讀題幹，檢討時只挑英澳腔錯題看逐字稿跟讀 3 遍。',
+                  links: ['nghe990'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 5',
+                  desc: '限時 7 分鐘刷 20 題，訓練文法詞性題一眼秒殺、絕不戀戰。',
+                  links: ['study4', 'parroto'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '自製單字 App 複習 10 分鐘，收錄英澳腔聽錯字與 Part 5 易混淆字。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2027-01-02') {
+              theme = '全真模考';
+              speed = '考場原速：1.0x';
+              goal = 'EasyTest 第 1 回全真模考摸底，測出目前真實分數落點與各 Part 耗時。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–7（全真模考 第 1 回）',
+                  desc: '連寫 200 題不中斷 ＋ 紙本答案卡劃卡，記錄 Part 5/6 耗時與 Part 7 剩餘題數。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: '單字複習',
+                  desc: '考完模考先讓大腦休息，輕鬆刷 10 分鐘單字即可。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2027-01-03') {
+              theme = '檢討補強';
+              speed = '補強聽力：1.1–1.2x';
+              goal = '深度檢討第 1 回模考錯題，把「為什麼錯」徹底抓出來。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–7（模考錯題檢討）',
+                  desc: '聽力英澳腔錯題跟讀 3 遍；閱讀檢視 Part 5/6 卡關題與 Part 7 同義替換。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–4（聽力耐力補強）',
+                  desc: '用 1.1–1.2x 刷半回或一回純聽力，訓練連續專注力。',
+                  links: ['eee', 'testSucceed'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '複習今天從第 1 回模考整理出來的新生字（10 分鐘）。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            }
+          }
+
+          // --- 第二階段：破關期 ---
+          else if (phase === 2) {
+            if (dow === 1 || dow === 3 || dow === 5) {
+              theme = '聽力主場';
+              speed = '建議聽力倍速：1.2x';
+              goal = '破關期高強度聽力：全程 1.2x 適應快語速，消滅恍神與英澳腔盲區。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 3 + Part 4',
+                  desc: '1.2x 倍速練預讀抓關鍵字，錯題針對英澳腔講者跟讀 3 遍建立語音庫。',
+                  links: ['nghe990'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 5',
+                  desc: '限時 7 分鐘刷 20 題，練出看到詞性題 10 秒內秒殺的反射動作。',
+                  links: ['study4', 'parroto'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '自製單字 App 複習 10 分鐘，收錄今日錯字與商務多義字。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dow === 2 || dow === 4) {
+              theme = '閱讀主場';
+              speed = '維持語感 1.2x';
+              goal = '強制壓縮 Part 5/6 在 18 分鐘內，把寶貴時間全部搶回來給 Part 7。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 6 + Part 7',
+                  desc: 'Part 6 限時 8 分鐘 ＋ Part 7 雙/三篇掃描定位，檢討文章與選項同義替換。',
+                  links: ['study4', 'parroto'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 2',
+                  desc: '練 1 組應答保持耳朵敏銳度，特別留意轉折語氣與陷阱相似音。',
+                  links: ['nghe990'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '自製單字 App 複習 10 分鐘，加強閱讀高頻同義替換字組。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dow === 6) {
+              theme = '全真模考 ×2';
+              speed = '考場原速：1.0x';
+              goal = '高強度雙回模考日！建議上下午各寫一回，中間充分休息，鍛鍊 75 分鐘閱讀耐力。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–7（全真模考 本日第 1 回）',
+                  desc: '早上 09:30 開考模擬真實考場，200 題＋紙本劃卡，記錄各 Part 耗時。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–7（全真模考 本日第 2 回）',
+                  desc: '下午充分休息後進行第 2 回，測試疲勞狀態下的抗恍神與配速穩定度。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '雙回模考很燒腦，晚上輕鬆刷 10 分鐘單字就早點休息。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dow === 0) {
+              theme = '檢討補強';
+              speed = '補強聽力：1.1–1.2x';
+              goal = '將週六兩回模考的錯題徹底榨乾，補齊所有文法與英澳腔漏洞。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–7（兩回模考錯題檢討）',
+                  desc: '聽力英澳腔錯題跟讀 3 遍、閱讀卡關題抓出原因，並更新模考分數追蹤。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–4（聽力補強）',
+                  desc: '視體力加練半回純聽力維持 1.1–1.2x 語速感。',
+                  links: ['eee', 'testSucceed'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '將兩回模考的陌生單字全部建檔並複習一輪（10 分鐘）。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            }
+          }
+
+          // --- 第三階段：實戰期 ---
+          else if (phase === 3) {
+            if (dow === 1 || dow === 3 || dow === 5) {
+              theme = '實戰聽力';
+              speed = '調整回考場：1.0–1.1x';
+              goal = '聽力調回 1.0–1.1 倍速適應正式考場節奏，追求高穩定度與零恍神。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 3 + Part 4',
+                  desc: '1.0–1.1x 實戰預讀與抓關鍵字，感受降速後的從容感並訂正英澳腔。',
+                  links: ['nghe990'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 5',
+                  desc: '限時 7 分鐘刷 20 題，維持手速與高正確率，不拖累後段閱讀時間。',
+                  links: ['study4', 'parroto'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '自製單字 App 快速複習錯字庫與高頻片語（10 分鐘）。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dow === 2 || dow === 4) {
+              theme = '實戰閱讀';
+              speed = '考場節奏：1.0–1.1x';
+              goal = '目標將 Part 7 沒寫完的題數壓縮到 5 題以內（甚至全部寫完）！';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 6 + Part 7',
+                  desc: '嚴格執行掃描定位與配速死線，遇難題果斷標記跳過，穩拿後面簡單題。',
+                  links: ['study4', 'parroto'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 2',
+                  desc: '1.0–1.1x 練 1 組應答，保持第一時間抓出疑問句核心的直覺。',
+                  links: ['nghe990'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '自製單字 App 複習商業書信與公告單字（10 分鐘）。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2027-01-23') {
+              theme = '全真模考 ×2';
+              speed = '考場原速：1.0x';
+              goal = '考前最後一次雙回全真壓力測試！驗證配速與 780+ 實戰穩定度。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–7（全真模考 本日第 1 回）',
+                  desc: '早上 09:30 準時開考，嚴格控管 Part 5/6 在 18 分鐘內完成。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–7（全真模考 本日第 2 回）',
+                  desc: '下午進行第 2 回，檢驗 Part 7 剩餘題數是否成功壓在 5 題以內。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '輕鬆複習 10 分鐘單字，讓大腦獲得充分修復。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2027-01-24') {
+              theme = '檢討＋聽力實戰';
+              speed = '考場原速：1.0x';
+              goal = '檢討昨日雙回模考，並用 1.0x 完整跑完 100 題 YouTube 聽力實戰。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–7（兩回模考錯題檢討）',
+                  desc: '抓出最後殘留的粗心點與配速失誤，把數據記錄到「模考分數追蹤」。',
+                  links: ['easytest'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–4（100 題完整聽力）',
+                  desc: '1.0x 原速不中斷完整跑完 100 題，鎖定正式考場聽感。',
+                  links: ['eee', 'testSucceed'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習',
+                  desc: '整理最後一波模考錯字進 App（10 分鐘）。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            }
+          }
+
+          // --- 第四階段：收斂期 ---
+          else if (phase === 4) {
+            if (dateStr >= '2027-01-25' && dateStr <= '2027-01-29') {
+              theme = '收斂複習';
+              speed = '考場原速：1.0x';
+              goal = '不再寫全新難題打擊信心！專注消滅過去錯題、重聽英澳腔與狂刷單字庫。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 5–7（錯題重刷）',
+                  desc: '只重刷過去寫錯的文法與閱讀題，確認同類型陷阱不再踩第二次。',
+                  links: ['easytest', 'study4'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–4（英澳腔錯題重聽）',
+                  desc: '用 1.0x 原速重聽曾經漏聽的英澳腔段落，維持耳朵熱度。',
+                  links: ['nghe990', 'eee'],
+                  trackable: true
+                },
+                {
+                  id: `${dateStr}-t3`,
+                  title: '單字複習（錯字庫總掃）',
+                  desc: '狂刷自製單字 App 錯字庫，這是最精準的個人化考前猜題。',
+                  links: ['vocabApp'],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2027-01-30') {
+              theme = '考前調整';
+              speed = '輕鬆維持：1.0x';
+              goal = '考前一天放輕鬆！維持基本語感、備妥物品，早睡養足精神就是最高效率。';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–4（15 分鐘維持語感）＋ 單字',
+                  desc: '輕鬆瀏覽熟悉單字與聽一段 1.0x 音檔即可，切勿熬夜硬背新字。',
+                  links: ['vocabApp', 'eee'],
+                  trackable: false
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: '考前物品與交通確認',
+                  desc: '檢查有效證件、2B 鉛筆（至少 2 支）、橡皮擦、手錶，確認考場路線與早睡。',
+                  links: [],
+                  trackable: false
+                }
+              ];
+            } else if (dateStr === '2027-01-31') {
+              theme = '正式考試';
+              speed = '實戰發揮：1.0x';
+              goal = '多益聽讀正式考試！穩住 Part 3/4 預讀節奏與 Part 5/6 配速死線，一舉突破 780+！';
+              tasks = [
+                {
+                  id: `${dateStr}-t1`,
+                  title: 'Part 1–4（考前 15 分鐘暖耳）',
+                  desc: '進考場前聽幾分鐘熟悉音檔切換英文頻道，避免第一大題還在恍神。',
+                  links: ['nghe990'],
+                  trackable: false
+                },
+                {
+                  id: `${dateStr}-t2`,
+                  title: 'Part 1–7（正式考試 780+）',
+                  desc: '聽力漏聽立刻放手看下一題；閱讀 Part 5/6 壓在 18 分鐘內，Part 7 掃描定位穩穩拿分。',
+                  links: [],
+                  trackable: true
+                }
+              ];
+            }
+          }
+
+          days.push({
+            dateStr,
+            displayDate,
+            shortDate,
+            weekday,
+            phase,
+            theme,
+            goal,
+            speed,
+            tasks
+          });
+
+          curr.setDate(curr.getDate() + 1);
+        }
+
+        return days;
+      }
+
+      const SCHEDULE = buildScheduleData();
+
+      // ---------------------------------------------------------
+      // 4. 狀態與 LocalStorage 管理
+      // ---------------------------------------------------------
+      const STORAGE_KEYS = {
+        TASKS: 'toeic_hub_completed_tasks_v1',
+        VOCAB_URL: 'toeic_hub_vocab_app_url_v1',
+        MOCKS: 'toeic_hub_mock_records_v1',
+        TASK_STATS: 'toeic_hub_task_stats_v1',
+        TASK_CUSTOM_RES: 'toeic_hub_task_custom_res_v1',
+        TASK_HIDDEN_RES: 'toeic_hub_task_hidden_res_v1',
+        GLOBAL_CUSTOM_RES: 'toeic_hub_global_custom_res_v1',
+        GIST_CONFIG: 'toeic_hub_gist_config_v1',
+        UPDATED_AT: 'toeic_hub_updated_at_v1'
+      };
+
+      let autoSyncTimer = null;
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val, skipSync) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+          if (!skipSync && key !== STORAGE_KEYS.GIST_CONFIG) {
+            localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(Date.now()));
+            scheduleAutoGistPush();
+          }
+        } catch (e) {
+          console.error('Storage save failed:', e);
+        }
+      }
+
+      let completedTasks = loadJSON(STORAGE_KEYS.TASKS, {});
+      let vocabAppUrl = localStorage.getItem(STORAGE_KEYS.VOCAB_URL) || '';
+      let mockRecords = loadJSON(STORAGE_KEYS.MOCKS, []);
+      // { [taskId]: { total: string|number, correct: string|number } }
+      let taskStats = loadJSON(STORAGE_KEYS.TASK_STATS, {});
+      // { [taskId]: [{ id, name, url }] }
+      let taskCustomResources = loadJSON(STORAGE_KEYS.TASK_CUSTOM_RES, {});
+      // { [taskId]: [defaultResKey, ...] }
+      let taskHiddenDefaultResources = loadJSON(STORAGE_KEYS.TASK_HIDDEN_RES, {});
+      // [{ id, name, url, category, desc }]
+      let globalCustomResources = loadJSON(STORAGE_KEYS.GLOBAL_CUSTOM_RES, []);
+
+      // 記錄目前展開中的 YouTube 嵌入播放器（key = `${taskId}::${resId}`）
+      const expandedVideos = new Set();
+
+      function getTodayStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const TODAY_STR = getTodayStr();
+      let activePhase = 'all';
+      let selectedDateStr = SCHEDULE.some(d => d.dateStr === TODAY_STR)
+        ? TODAY_STR
+        : SCHEDULE[0].dateStr;
+
+      // ---------------------------------------------------------
+      // 5. DOM 元素參照
+      // ---------------------------------------------------------
+      const elCountdownDays = document.getElementById('countdown-days');
+      const elOverallPercent = document.getElementById('overall-percent');
+      const elOverallCompleted = document.getElementById('overall-completed');
+      const elOverallTotal = document.getElementById('overall-total');
+      const elOverallProgressBar = document.getElementById('overall-progress-bar');
+
+      const elScheduleList = document.getElementById('schedule-list');
+      const elPhaseCountLabel = document.getElementById('phase-count-label');
+      const elDetailPhaseBadge = document.getElementById('detail-phase-badge');
+      const elDetailThemeBadge = document.getElementById('detail-theme-badge');
+      const elDetailTodayPill = document.getElementById('detail-today-pill');
+      const elDetailSpeedText = document.getElementById('detail-speed-text');
+      const elDetailDateTitle = document.getElementById('detail-date-title');
+      const elDetailGoal = document.getElementById('detail-goal');
+      const elDetailDayProgress = document.getElementById('detail-day-progress');
+      const elDetailDayAccuracy = document.getElementById('detail-day-accuracy');
+      const elDetailDayAccuracyVal = document.getElementById('detail-day-accuracy-val');
+      const elDetailTasksContainer = document.getElementById('detail-tasks-container');
+
+      const elViewSchedule = document.getElementById('view-schedule');
+      const elViewTracker = document.getElementById('view-tracker');
+      const elTabSchedule = document.getElementById('tab-schedule');
+      const elTabTracker = document.getElementById('tab-tracker');
+
+      const elVocabModal = document.getElementById('vocab-modal');
+      const elInputVocabUrl = document.getElementById('input-vocab-url');
+
+      const elResourceModal = document.getElementById('resource-modal');
+      const elResourceModalTitle = document.getElementById('resource-modal-title');
+      const elResourceModalSubtitle = document.getElementById('resource-modal-subtitle');
+      const elResourceModalForm = document.getElementById('resource-modal-form');
+      const elQuickPickWrapper = document.getElementById('quick-pick-wrapper');
+      const elSelectQuickResource = document.getElementById('select-quick-resource');
+      const elInputResUrl = document.getElementById('input-res-url');
+      const elInputResName = document.getElementById('input-res-name');
+      const elYtDetectHint = document.getElementById('yt-detect-hint');
+      const elSaveGlobalWrapper = document.getElementById('save-global-checkbox-wrapper');
+      const elCheckboxSaveGlobal = document.getElementById('checkbox-save-global');
+
+      const elToast = document.getElementById('toast');
+      const elToastMsg = document.getElementById('toast-message');
+
+      // ---------------------------------------------------------
+      // 6. Toast 提示工具
+      // ---------------------------------------------------------
+      let toastTimeout = null;
+      function showToast(msg) {
+        elToastMsg.textContent = msg;
+        elToast.classList.remove('translate-y-20', 'opacity-0');
+        elToast.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          elToast.classList.add('translate-y-20', 'opacity-0');
+          elToast.classList.remove('translate-y-0', 'opacity-100');
+        }, 2600);
+      }
+
+      // ---------------------------------------------------------
+      // 7. 倒數天數、整體進度與當日正確率彙總
+      // ---------------------------------------------------------
+      function updateCountdown() {
+        const examDate = new Date(2027, 0, 31);
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffMs = examDate - todayMidnight;
+        const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+        elCountdownDays.textContent = diffDays > 0 ? diffDays : 0;
+      }
+
+      function updateOverallProgress() {
+        let total = 0;
+        let done = 0;
+        SCHEDULE.forEach(day => {
+          day.tasks.forEach(t => {
+            total++;
+            if (completedTasks[t.id]) done++;
+          });
+        });
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        elOverallPercent.textContent = `${pct}%`;
+        elOverallCompleted.textContent = done;
+        elOverallTotal.textContent = total;
+        elOverallProgressBar.style.width = `${pct}%`;
+      }
+
+      function computeStatResult(totalRaw, correctRaw) {
+        const hasTotal = totalRaw !== '' && totalRaw !== null && totalRaw !== undefined;
+        const hasCorrect = correctRaw !== '' && correctRaw !== null && correctRaw !== undefined;
+        if (!hasTotal || !hasCorrect) {
+          return { state: 'empty', pct: null };
+        }
+        const total = Number(totalRaw);
+        const correct = Number(correctRaw);
+        if (isNaN(total) || isNaN(correct) || total <= 0 || correct < 0) {
+          return { state: 'empty', pct: null };
+        }
+        if (correct > total) {
+          return { state: 'invalid', pct: null };
+        }
+        const pct = Math.round((correct / total) * 1000) / 10; // 保留 1 位小數
+        return { state: 'valid', pct, total, correct };
+      }
+
+      function updateDayAccuracyHeader(day) {
+        let sumTotal = 0;
+        let sumCorrect = 0;
+        day.tasks.forEach(t => {
+          const st = taskStats[t.id];
+          if (!st) return;
+          const res = computeStatResult(st.total, st.correct);
+          if (res.state === 'valid') {
+            sumTotal += res.total;
+            sumCorrect += res.correct;
+          }
+        });
+
+        if (sumTotal > 0) {
+          const avg = Math.round((sumCorrect / sumTotal) * 1000) / 10;
+          elDetailDayAccuracyVal.textContent = `${sumCorrect}/${sumTotal} 題（${avg}%）`;
+          elDetailDayAccuracy.classList.remove('hidden');
+          elDetailDayAccuracy.classList.add('flex');
+        } else {
+          elDetailDayAccuracy.classList.add('hidden');
+          elDetailDayAccuracy.classList.remove('flex');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 8. 渲染左側 34 天賽程表
+      // ---------------------------------------------------------
+      function getThemeBadgeClass(theme) {
+        if (theme.includes('全真模考') || theme === '正式考試') {
+          return 'bg-milk-accent text-white border-milk-accent';
+        }
+        if (theme.includes('檢討')) {
+          return 'bg-sage-light text-sage-dark border-sage-border';
+        }
+        return 'bg-milk-sub text-milk-accent border-milk-border';
+      }
+
+      function renderScheduleList() {
+        const filtered = activePhase === 'all'
+          ? SCHEDULE
+          : SCHEDULE.filter(d => String(d.phase) === String(activePhase));
+
+        elPhaseCountLabel.textContent = `顯示 ${filtered.length} 天`;
+        elScheduleList.innerHTML = '';
+
+        filtered.forEach(day => {
+          const isSelected = day.dateStr === selectedDateStr;
+          const isToday = day.dateStr === TODAY_STR;
+          const total = day.tasks.length;
+          const done = day.tasks.filter(t => completedTasks[t.id]).length;
+          const allDone = total > 0 && done === total;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.date = day.dateStr;
+          btn.className = [
+            'shrink-0 w-36 lg:w-full text-left p-3 rounded-xl border transition-all flex flex-col gap-1.5',
+            isSelected
+              ? 'bg-milk-sub border-milk-accent ring-1 ring-milk-accent/40 shadow-xs'
+              : 'bg-milk-card border-milk-border hover:bg-milk-bg'
+          ].join(' ');
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold ${isSelected ? 'text-milk-accent' : 'text-milk-text'}">${day.shortDate}</span>
+                <span class="text-xs text-milk-muted">(${day.weekday})</span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-milk-accent text-white">今日</span>' : ''}
+              </div>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold ${allDone ? 'text-sage-dark' : 'text-milk-muted'}">
+                ${allDone
+                  ? '<svg class="w-3.5 h-3.5 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                  : `<span class="w-2 h-2 rounded-full ${done > 0 ? 'bg-sage' : 'bg-milk-border'}"></span>`
+                }
+                ${done}/${total}
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium border ${getThemeBadgeClass(day.theme)}">${day.theme}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            selectedDateStr = day.dateStr;
+            renderScheduleList();
+            renderDayDetail();
+          });
+
+          elScheduleList.appendChild(btn);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 9. 取得任務的完整資源清單（預設未隱藏 + 自訂）
+      // ---------------------------------------------------------
+      function getTaskResources(task) {
+        const hiddenKeys = taskHiddenDefaultResources[task.id] || [];
+        const items = [];
+
+        (task.links || []).forEach(resKey => {
+          if (hiddenKeys.includes(resKey)) return;
+          const res = DEFAULT_RESOURCES[resKey];
+          if (!res) return;
+          items.push({
+            id: `def-${resKey}`,
+            defaultKey: resKey,
+            isDefault: true,
+            isVocab: resKey === 'vocabApp',
+            name: res.name,
+            url: resKey === 'vocabApp' ? vocabAppUrl : res.url
+          });
+        });
+
+        const customs = taskCustomResources[task.id] || [];
+        customs.forEach(c => {
+          items.push({
+            id: c.id,
+            isDefault: false,
+            isVocab: false,
+            name: c.name,
+            url: c.url
+          });
+        });
+
+        return items;
+      }
+
+      // ---------------------------------------------------------
+      // 10. 局部更新單一任務卡片的正確率 UI（避免重繪中斷影片）
+      // ---------------------------------------------------------
+      function applyStatToCardDOM(cardEl, totalRaw, correctRaw) {
+        const res = computeStatResult(totalRaw, correctRaw);
+        const elPct = cardEl.querySelector('.stat-accuracy-text');
+        const elBar = cardEl.querySelector('.stat-accuracy-bar');
+        const elWarn = cardEl.querySelector('.stat-warning');
+
+        if (!elPct || !elBar || !elWarn) return;
+
+        if (res.state === 'empty') {
+          elPct.textContent = '--%';
+          elPct.className = 'stat-accuracy-text text-lg font-bold text-milk-muted font-mono';
+          elBar.style.width = '0%';
+          elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-border';
+          elWarn.classList.add('hidden');
+        } else if (res.state === 'invalid') {
+          elPct.textContent = '錯誤';
+          elPct.className = 'stat-accuracy-text text-sm font-bold text-terracotta';
+          elBar.style.width = '0%';
+          elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-terracotta';
+          elWarn.classList.remove('hidden');
+        } else {
+          elPct.textContent = `${res.pct}%`;
+          elWarn.classList.add('hidden');
+          elBar.style.width = `${Math.min(100, res.pct)}%`;
+
+          if (res.pct >= 80) {
+            elPct.className = 'stat-accuracy-text text-lg font-bold text-sage-dark font-mono';
+            elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-sage';
+          } else if (res.pct >= 60) {
+            elPct.className = 'stat-accuracy-text text-lg font-bold text-milk-accent font-mono';
+            elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-accent';
+          } else {
+            elPct.className = 'stat-accuracy-text text-lg font-bold text-terracotta font-mono';
+            elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-terracotta';
+          }
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 11. 渲染右側當日練習控制台
+      // ---------------------------------------------------------
+      function renderDayDetail() {
+        const day = SCHEDULE.find(d => d.dateStr === selectedDateStr) || SCHEDULE[0];
+        const total = day.tasks.length;
+        const done = day.tasks.filter(t => completedTasks[t.id]).length;
+
+        elDetailPhaseBadge.textContent = PHASE_NAMES[day.phase];
+        elDetailThemeBadge.textContent = day.theme;
+        elDetailTodayPill.classList.toggle('hidden', day.dateStr !== TODAY_STR);
+        elDetailSpeedText.textContent = day.speed;
+        elDetailDateTitle.textContent = `${day.displayDate}（${day.weekday}）`;
+        elDetailGoal.textContent = day.goal;
+        elDetailDayProgress.textContent = `${done} / ${total}`;
+        updateDayAccuracyHeader(day);
+
+        elDetailTasksContainer.innerHTML = '';
+
+        day.tasks.forEach((task, idx) => {
+          const isChecked = !!completedTasks[task.id];
+          const stats = taskStats[task.id] || { total: '', correct: '' };
+          const taskResources = getTaskResources(task);
+
+          const card = document.createElement('div');
+          card.className = `task-card p-4 sm:p-5 rounded-2xl border ${isChecked ? 'completed' : 'bg-milk-bg/60 border-milk-border'}`;
+
+          // 產生資源按鈕群與 YouTube 內嵌播放器區
+          const ytEmbedList = [];
+          const resourceChipsHtml = taskResources.map(item => {
+            if (item.isVocab) {
+              const hasUrl = vocabAppUrl && vocabAppUrl.trim() !== '';
+              return `
+                <div class="inline-flex items-center rounded-xl overflow-hidden border ${hasUrl ? 'border-sage bg-sage text-white' : 'border-milk-accent bg-milk-card text-milk-accent'} shadow-xs">
+                  <button type="button" data-action="open-vocab" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <polyline points="15 3 21 3 21 9" />
+                      <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                    ${hasUrl ? '開啟自製單字 App' : '設定自製單字 App'}
+                  </button>
+                  <button type="button" data-remove-res="${escapeHtml(item.id)}" data-is-default="1" data-default-key="${escapeHtml(item.defaultKey)}" title="從此任務移除" class="px-2 py-1.5 text-xs opacity-70 hover:opacity-100 border-l ${hasUrl ? 'border-white/25' : 'border-milk-accent/25'}">×</button>
+                </div>
+              `;
+            }
+
+            const ytInfo = parseYouTubeEmbed(item.url);
+            if (ytInfo) {
+              const videoKey = `${task.id}::${item.id}`;
+              const isExpanded = expandedVideos.has(videoKey);
+              ytEmbedList.push({
+                videoKey,
+                isExpanded,
+                name: item.name,
+                url: item.url,
+                embedUrl: ytInfo.embedUrl
+              });
+
+              return `
+                <div class="inline-flex items-center rounded-xl overflow-hidden border ${isExpanded ? 'border-terracotta bg-terracotta text-white' : 'border-terracotta-border bg-terracotta-light text-terracotta'} shadow-xs">
+                  <button type="button" data-toggle-yt="${escapeHtml(videoKey)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    <span>${escapeHtml(item.name)}</span>
+                    <span class="text-[10px] opacity-85">(${isExpanded ? '收合' : '內嵌播放'})</span>
+                  </button>
+                  <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" title="在 YouTube 開啟" class="px-2 py-1.5 border-l ${isExpanded ? 'border-white/25 hover:bg-black/10' : 'border-terracotta-border hover:bg-terracotta/10'}">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                      <polyline points="15 3 21 3 21 9" />
+                      <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                  </a>
+                  <button type="button" data-remove-res="${escapeHtml(item.id)}" data-is-default="${item.isDefault ? '1' : '0'}" data-default-key="${escapeHtml(item.defaultKey || '')}" title="從此任務移除" class="px-2 py-1.5 text-xs opacity-75 hover:opacity-100 border-l ${isExpanded ? 'border-white/25' : 'border-terracotta-border'}">×</button>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="inline-flex items-center rounded-xl overflow-hidden border border-milk-border bg-milk-card text-milk-text hover:border-milk-accent transition-colors shadow-xs">
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold hover:text-milk-accent transition-colors">
+                  <svg class="w-3.5 h-3.5 text-milk-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                  <span>${escapeHtml(item.name)}</span>
+                </a>
+                <button type="button" data-remove-res="${escapeHtml(item.id)}" data-is-default="${item.isDefault ? '1' : '0'}" data-default-key="${escapeHtml(item.defaultKey || '')}" title="從此任務移除" class="px-2 py-1.5 text-xs text-milk-muted hover:text-terracotta border-l border-milk-border/70">×</button>
+              </div>
+            `;
+          }).join('');
+
+          // 展開中的 YouTube 播放器 HTML
+          const expandedPlayersHtml = ytEmbedList
+            .filter(v => v.isExpanded)
+            .map(v => `
+              <div class="mt-3.5 rounded-xl overflow-hidden border border-milk-border bg-black shadow-sm">
+                <div class="flex items-center justify-between px-3 py-1.5 bg-milk-text text-milk-card text-xs">
+                  <span class="truncate font-medium">▶ ${escapeHtml(v.name)}</span>
+                  <div class="flex items-center gap-2 shrink-0 ml-2">
+                    <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="underline opacity-80 hover:opacity-100">原頁開啟</a>
+                    <button type="button" data-toggle-yt="${escapeHtml(v.videoKey)}" class="px-1.5 py-0.5 rounded bg-white/15 hover:bg-white/25">收合</button>
+                  </div>
+                </div>
+                <div class="relative w-full" style="padding-top: 56.25%;">
+                  <iframe
+                    src="${escapeHtml(v.embedUrl)}"
+                    title="${escapeHtml(v.name)}"
+                    class="absolute inset-0 w-full h-full"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+              </div>
+            `).join('');
+
+          card.innerHTML = `
+            <div class="flex flex-col md:flex-row md:items-start gap-4">
+              <!-- 左側：任務勾選、Part 名稱、說明與資源 -->
+              <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                <button type="button" data-task-id="${task.id}" aria-label="標記完成" class="task-checkbox mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${isChecked ? 'bg-sage border-sage text-white' : 'bg-milk-card border-milk-border hover:border-sage'}">
+                  ${isChecked ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-milk-muted">任務 ${idx + 1}</span>
+                    ${isChecked ? '<span class="text-[11px] font-semibold text-sage-dark bg-sage-light px-2 py-0.5 rounded-md">已完成</span>' : ''}
+                  </div>
+                  <h3 class="text-base sm:text-lg font-bold mt-0.5 tracking-tight ${isChecked ? 'line-through text-milk-muted' : 'text-milk-text'}">${escapeHtml(task.title)}</h3>
+                  <p class="text-xs sm:text-sm text-milk-muted mt-1 leading-relaxed">${escapeHtml(task.desc)}</p>
+
+                  <!-- 資源按鈕區 + 自訂加入資源按鈕 -->
+                  <div class="flex flex-wrap items-center gap-2 mt-3.5">
+                    ${resourceChipsHtml}
+                    <button type="button" data-add-res-task="${task.id}" data-task-title="${escapeHtml(task.title)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-dashed border-milk-accent/60 text-milk-accent hover:bg-milk-sub/70 transition-colors">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
+                      加入資源 / YT
+                    </button>
+                  </div>
+
+                  ${expandedPlayersHtml}
+                </div>
+              </div>
+
+              <!-- 右側：刷題題數 / 答對題數 / 自動正確率面板 -->
+              <div class="w-full md:w-60 shrink-0 bg-milk-card rounded-xl border border-milk-border p-3 shadow-2xs">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold text-milk-muted tracking-wide">練習正確率紀錄</span>
+                  <span class="stat-accuracy-text text-lg font-bold text-milk-muted font-mono">--%</span>
+                </div>
+                <div class="w-full h-1.5 bg-milk-sub rounded-full overflow-hidden mb-2.5">
+                  <div class="stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-border" style="width: 0%;"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-medium text-milk-muted mb-1">練習題數</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="999"
+                      inputmode="numeric"
+                      placeholder="例：20"
+                      value="${escapeHtml(stats.total)}"
+                      data-stat-field="total"
+                      class="no-spin w-full px-2.5 py-1.5 rounded-lg bg-milk-bg border border-milk-border text-sm font-semibold text-milk-text focus:outline-none focus:border-milk-accent"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-milk-muted mb-1">答對題數</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="999"
+                      inputmode="numeric"
+                      placeholder="例：17"
+                      value="${escapeHtml(stats.correct)}"
+                      data-stat-field="correct"
+                      class="no-spin w-full px-2.5 py-1.5 rounded-lg bg-milk-bg border border-milk-border text-sm font-semibold text-milk-text focus:outline-none focus:border-milk-accent"
+                    />
+                  </div>
+                </div>
+                <p class="stat-warning hidden text-[11px] text-terracotta mt-1.5 font-medium">答對題數不可大於練習題數</p>
+              </div>
+            </div>
+          `;
+
+          // 初始化該卡片的正確率顯示
+          applyStatToCardDOM(card, stats.total, stats.correct);
+
+          // 綁定題數輸入（局部更新，不中斷正在播放的 YouTube）
+          const inputTotal = card.querySelector('[data-stat-field="total"]');
+          const inputCorrect = card.querySelector('[data-stat-field="correct"]');
+          const handleStatInput = () => {
+            taskStats[task.id] = {
+              total: inputTotal.value,
+              correct: inputCorrect.value
+            };
+            saveJSON(STORAGE_KEYS.TASK_STATS, taskStats);
+            applyStatToCardDOM(card, inputTotal.value, inputCorrect.value);
+            updateDayAccuracyHeader(day);
+          };
+          inputTotal.addEventListener('input', handleStatInput);
+          inputCorrect.addEventListener('input', handleStatInput);
+
+          // 綁定勾選完成
+          card.querySelector('.task-checkbox').addEventListener('click', () => {
+            completedTasks[task.id] = !completedTasks[task.id];
+            saveJSON(STORAGE_KEYS.TASKS, completedTasks);
+            updateOverallProgress();
+            renderScheduleList();
+            renderDayDetail();
+          });
+
+          // 綁定自製單字 App 按鈕
+          const vocabBtn = card.querySelector('[data-action="open-vocab"]');
+          if (vocabBtn) {
+            vocabBtn.addEventListener('click', () => {
+              if (vocabAppUrl && vocabAppUrl.trim() !== '') {
+                window.open(vocabAppUrl, '_blank', 'noopener,noreferrer');
+              } else {
+                openVocabModal();
+              }
+            });
+          }
+
+          // 綁定新增資源按鈕
+          card.querySelector('[data-add-res-task]').addEventListener('click', () => {
+            openResourceModal({ mode: 'task', taskId: task.id, taskTitle: task.title });
+          });
+
+          // 綁定移除資源按鈕
+          card.querySelectorAll('[data-remove-res]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const resId = btn.dataset.removeRes;
+              const isDefault = btn.dataset.isDefault === '1';
+              if (isDefault) {
+                const defKey = btn.dataset.defaultKey;
+                if (!taskHiddenDefaultResources[task.id]) taskHiddenDefaultResources[task.id] = [];
+                if (!taskHiddenDefaultResources[task.id].includes(defKey)) {
+                  taskHiddenDefaultResources[task.id].push(defKey);
+                }
+                saveJSON(STORAGE_KEYS.TASK_HIDDEN_RES, taskHiddenDefaultResources);
+              } else {
+                taskCustomResources[task.id] = (taskCustomResources[task.id] || []).filter(c => c.id !== resId);
+                saveJSON(STORAGE_KEYS.TASK_CUSTOM_RES, taskCustomResources);
+                expandedVideos.delete(`${task.id}::${resId}`);
+              }
+              renderDayDetail();
+              showToast('已移除此任務資源');
+            });
+          });
+
+          // 綁定 YouTube 內嵌展開 / 收合
+          card.querySelectorAll('[data-toggle-yt]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.toggleYt;
+              if (expandedVideos.has(key)) {
+                expandedVideos.delete(key);
+              } else {
+                expandedVideos.add(key);
+              }
+              renderDayDetail();
+            });
+          });
+
+          elDetailTasksContainer.appendChild(card);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 12. 新增資源 Modal（支援單一任務 / 全域常用資源 + YT 偵測）
+      // ---------------------------------------------------------
+      let resourceModalContext = { mode: 'task', taskId: null, taskTitle: '' };
+
+      function populateQuickPickSelect() {
+        elSelectQuickResource.innerHTML = '<option value="">-- 自行輸入下方網址，或從清單挑選 --</option>';
+
+        // 預設資源
+        const defGroup = document.createElement('optgroup');
+        defGroup.label = '內建常用資源';
+        Object.values(DEFAULT_RESOURCES).forEach(r => {
+          if (r.id === 'vocabApp' && !vocabAppUrl) return;
+          const opt = document.createElement('option');
+          opt.value = JSON.stringify({
+            name: r.name,
+            url: r.id === 'vocabApp' ? vocabAppUrl : r.url
+          });
+          opt.textContent = `${r.name}（${r.category}）`;
+          defGroup.appendChild(opt);
+        });
+        elSelectQuickResource.appendChild(defGroup);
+
+        // 使用者自訂全域資源
+        if (globalCustomResources.length > 0) {
+          const customGroup = document.createElement('optgroup');
+          customGroup.label = '我的常用資源庫';
+          globalCustomResources.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = JSON.stringify({ name: r.name, url: r.url });
+            opt.textContent = `${r.name}${parseYouTubeEmbed(r.url) ? ' [YouTube 影片]' : ''}`;
+            customGroup.appendChild(opt);
+          });
+          elSelectQuickResource.appendChild(customGroup);
+        }
+      }
+
+      function updateYouTubeDetectHint() {
+        const raw = elInputResUrl.value.trim();
+        if (!raw) {
+          elYtDetectHint.classList.add('hidden');
+          return;
+        }
+        const yt = parseYouTubeEmbed(raw);
+        if (yt) {
+          elYtDetectHint.textContent = yt.type === 'playlist'
+            ? '✓ 偵測到 YouTube 播放清單，加入後可直接在任務卡片內嵌播放'
+            : '✓ 偵測到 YouTube 影片，加入後可直接在任務卡片內嵌播放';
+          elYtDetectHint.className = 'mt-1.5 text-xs font-semibold text-sage-dark';
+        } else if (/youtube\.com|youtu\.be/i.test(raw)) {
+          elYtDetectHint.textContent = 'ℹ 偵測到 YouTube 頻道/一般頁（將以外開按鈕呈現；貼單支影片或播放清單網址即可內嵌播放）';
+          elYtDetectHint.className = 'mt-1.5 text-xs text-milk-muted';
+        } else {
+          elYtDetectHint.classList.add('hidden');
+        }
+      }
+
+      function openResourceModal(ctx) {
+        resourceModalContext = ctx;
+        elResourceModalForm.reset();
+        elYtDetectHint.classList.add('hidden');
+
+        if (ctx.mode === 'task') {
+          elResourceModalTitle.textContent = `為「${ctx.taskTitle}」加入資源`;
+          elResourceModalSubtitle.textContent = '貼上網站連結或 YouTube 影片 / 播放清單網址（支援直接內嵌播放）';
+          elQuickPickWrapper.classList.remove('hidden');
+          elSaveGlobalWrapper.classList.remove('hidden');
+          populateQuickPickSelect();
+        } else {
+          elResourceModalTitle.textContent = '新增常用學習資源';
+          elResourceModalSubtitle.textContent = '加入後會顯示於「資源總覽」，也能在每日任務中快速套用';
+          elQuickPickWrapper.classList.add('hidden');
+          elSaveGlobalWrapper.classList.add('hidden');
+        }
+
+        elResourceModal.classList.remove('hidden');
+        elResourceModal.classList.add('flex');
+        setTimeout(() => elInputResUrl.focus(), 50);
+      }
+
+      function closeResourceModal() {
+        elResourceModal.classList.add('hidden');
+        elResourceModal.classList.remove('flex');
+      }
+
+      elSelectQuickResource.addEventListener('change', () => {
+        if (!elSelectQuickResource.value) return;
+        try {
+          const picked = JSON.parse(elSelectQuickResource.value);
+          elInputResUrl.value = picked.url;
+          elInputResName.value = picked.name;
+          updateYouTubeDetectHint();
+        } catch (e) {}
+      });
+
+      elInputResUrl.addEventListener('input', updateYouTubeDetectHint);
+      document.getElementById('btn-close-resource-modal').addEventListener('click', closeResourceModal);
+      document.getElementById('btn-cancel-resource').addEventListener('click', closeResourceModal);
+      elResourceModal.addEventListener('click', (e) => {
+        if (e.target === elResourceModal) closeResourceModal();
+      });
+
+      document.getElementById('btn-add-global-resource').addEventListener('click', () => {
+        openResourceModal({ mode: 'global', taskId: null, taskTitle: '' });
+      });
+
+      elResourceModalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = normalizeUrl(elInputResUrl.value);
+        if (!url) return;
+
+        const ytInfo = parseYouTubeEmbed(url);
+        let name = elInputResName.value.trim();
+        if (!name) {
+          if (ytInfo) {
+            name = ytInfo.type === 'playlist' ? 'YouTube 播放清單' : 'YouTube 練習影片';
+          } else {
+            try {
+              name = new URL(url).hostname.replace(/^www\./, '');
+            } catch (err) {
+              name = '自訂學習資源';
+            }
+          }
+        }
+
+        const newId = 'res-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+        if (resourceModalContext.mode === 'task' && resourceModalContext.taskId) {
+          const tid = resourceModalContext.taskId;
+          if (!taskCustomResources[tid]) taskCustomResources[tid] = [];
+          taskCustomResources[tid].push({ id: newId, name, url });
+          saveJSON(STORAGE_KEYS.TASK_CUSTOM_RES, taskCustomResources);
+
+          // 若是 YouTube 影片，加入後自動展開方便立刻確認
+          if (ytInfo) {
+            expandedVideos.add(`${tid}::${newId}`);
+          }
+
+          // 若勾選同時存入常用資源庫
+          if (elCheckboxSaveGlobal.checked) {
+            const exists = globalCustomResources.some(r => r.url === url);
+            if (!exists) {
+              globalCustomResources.push({
+                id: 'g-' + newId,
+                name,
+                url,
+                category: ytInfo ? 'YouTube 影片' : '自訂資源',
+                desc: ytInfo ? '可嵌入於每日任務卡片內直接播放。' : '個人自訂學習網站連結。'
+              });
+              saveJSON(STORAGE_KEYS.GLOBAL_CUSTOM_RES, globalCustomResources);
+            }
+          }
+
+          closeResourceModal();
+          renderDayDetail();
+          renderResourcesHub();
+          showToast(ytInfo ? `已嵌入 YouTube 資源「${name}」` : `已加入資源「${name}」`);
+        } else {
+          globalCustomResources.push({
+            id: 'g-' + newId,
+            name,
+            url,
+            category: ytInfo ? 'YouTube 影片' : '自訂資源',
+            desc: ytInfo ? '可嵌入於每日任務卡片內直接播放。' : '個人自訂學習網站連結。'
+          });
+          saveJSON(STORAGE_KEYS.GLOBAL_CUSTOM_RES, globalCustomResources);
+          closeResourceModal();
+          renderResourcesHub();
+          showToast(`已新增常用資源「${name}」`);
+        }
+      });
+
+      // ---------------------------------------------------------
+      // 13. 實戰配速計時器 (Web Audio API 柔和提示音)
+      // ---------------------------------------------------------
+      let timerDefaultSec = 7 * 60;
+      let timerRemainingSec = 7 * 60;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      const elTimerDisplay = document.getElementById('timer-display');
+      const elTimerModeLabel = document.getElementById('timer-mode-label');
+      const elBtnTimerStart = document.getElementById('btn-timer-start');
+      const elTimerStartText = document.getElementById('timer-start-text');
+      const elBtnTimerReset = document.getElementById('btn-timer-reset');
+      const elTimerBody = document.getElementById('timer-body');
+      const elTimerChevron = document.getElementById('timer-chevron');
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function playGentleChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.18);
+            osc.stop(ctx.currentTime + i * 0.18 + 0.65);
+          });
+        } catch (e) {}
+      }
+
+      function updateTimerUI() {
+        elTimerDisplay.textContent = formatTime(timerRemainingSec);
+        elTimerStartText.textContent = timerRunning ? '暫停計時' : '開始計時';
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        updateTimerUI();
+      }
+
+      elBtnTimerStart.addEventListener('click', () => {
+        if (timerRunning) {
+          stopTimer();
+        } else {
+          if (timerRemainingSec <= 0) timerRemainingSec = timerDefaultSec;
+          timerRunning = true;
+          updateTimerUI();
+          timerInterval = setInterval(() => {
+            timerRemainingSec--;
+            updateTimerUI();
+            if (timerRemainingSec <= 0) {
+              stopTimer();
+              playGentleChime();
+              showToast('配速時間到！請立即停筆或切換下一大題');
+            }
+          }, 1000);
+        }
+      });
+
+      elBtnTimerReset.addEventListener('click', () => {
+        stopTimer();
+        timerRemainingSec = timerDefaultSec;
+        updateTimerUI();
+      });
+
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mins = parseInt(btn.dataset.minutes, 10);
+          const label = btn.dataset.label;
+          stopTimer();
+          timerDefaultSec = mins * 60;
+          timerRemainingSec = timerDefaultSec;
+          elTimerModeLabel.textContent = label;
+          updateTimerUI();
+        });
+      });
+
+      document.getElementById('timer-toggle-header').addEventListener('click', () => {
+        elTimerBody.classList.toggle('hidden');
+        elTimerChevron.classList.toggle('rotate-180');
+      });
+
+      // ---------------------------------------------------------
+      // 14. 模考分數追蹤與資源總覽
+      // ---------------------------------------------------------
+      const elMockForm = document.getElementById('mock-record-form');
+      const elMockDate = document.getElementById('mock-date');
+      const elMockRecordsList = document.getElementById('mock-records-list');
+      const elMockBestBadge = document.getElementById('mock-best-badge');
+      const elResourcesHubGrid = document.getElementById('resources-hub-grid');
+
+      elMockDate.value = TODAY_STR;
+
+      function renderMockRecords() {
+        elMockRecordsList.innerHTML = '';
+
+        if (mockRecords.length === 0) {
+          elMockBestBadge.textContent = '尚無紀錄';
+          elMockRecordsList.innerHTML = `
+            <div class="p-8 text-center rounded-2xl border border-dashed border-milk-border bg-milk-bg/50">
+              <p class="text-sm font-medium text-milk-muted">目前還沒有模考紀錄</p>
+              <p class="text-xs text-milk-muted mt-1">週末寫完 EasyTest 後，把分數與 Part 7 剩餘題數記在左側表單吧！</p>
+            </div>
+          `;
+          return;
+        }
+
+        const best = Math.max(...mockRecords.map(r => r.total));
+        const reached = best >= 780;
+        elMockBestBadge.className = `px-3 py-1.5 rounded-xl text-xs font-bold border ${reached ? 'bg-sage-light text-sage-dark border-sage-border' : 'bg-milk-sub text-milk-accent border-milk-border'}`;
+        elMockBestBadge.textContent = `最高分：${best} 分 ${reached ? '（已突破 780 目標）' : '（距離 780 差 ' + (780 - best) + ' 分）'}`;
+
+        const sorted = [...mockRecords].sort((a, b) => b.date.localeCompare(a.date));
+
+        sorted.forEach(rec => {
+          const isPass = rec.total >= 780;
+          const item = document.createElement('div');
+          item.className = 'p-4 rounded-2xl bg-milk-bg/70 border border-milk-border flex flex-col gap-2.5';
+          item.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-milk-muted">${escapeHtml(rec.date)}</span>
+                <span class="text-sm font-bold text-milk-text">${escapeHtml(rec.round)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isPass ? 'bg-sage text-white' : 'bg-milk-accent text-white'}">
+                  總分 ${rec.total} ${isPass ? '達標' : ''}
+                </span>
+                <button type="button" data-delete-id="${escapeHtml(rec.id)}" class="p-1.5 rounded-lg text-milk-muted hover:text-red-700 hover:bg-red-50 transition-colors" title="刪除此紀錄">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-milk-card px-3 py-2 rounded-xl border border-milk-border/70">
+                <span class="text-milk-muted block">聽力</span>
+                <span class="font-bold text-milk-text text-sm">${rec.listening}</span>
+              </div>
+              <div class="bg-milk-card px-3 py-2 rounded-xl border border-milk-border/70">
+                <span class="text-milk-muted block">閱讀</span>
+                <span class="font-bold text-milk-text text-sm">${rec.reading}</span>
+              </div>
+              <div class="bg-milk-card px-3 py-2 rounded-xl border border-milk-border/70">
+                <span class="text-milk-muted block">Part 5+6 耗時</span>
+                <span class="font-bold ${rec.p56Time <= 18 ? 'text-sage-dark' : 'text-milk-accent'} text-sm">${rec.p56Time} 分</span>
+              </div>
+              <div class="bg-milk-card px-3 py-2 rounded-xl border border-milk-border/70">
+                <span class="text-milk-muted block">Part 7 未寫完</span>
+                <span class="font-bold ${rec.p7Left <= 5 ? 'text-sage-dark' : 'text-milk-accent'} text-sm">${rec.p7Left} 題</span>
+              </div>
+            </div>
+            ${rec.notes ? `<p class="text-xs text-milk-muted bg-milk-card px-3 py-2 rounded-xl border border-milk-border/60 leading-relaxed">${escapeHtml(rec.notes)}</p>` : ''}
+          `;
+
+          item.querySelector('[data-delete-id]').addEventListener('click', () => {
+            mockRecords = mockRecords.filter(r => r.id !== rec.id);
+            saveJSON(STORAGE_KEYS.MOCKS, mockRecords);
+            renderMockRecords();
+            showToast('已刪除模考紀錄');
+          });
+
+          elMockRecordsList.appendChild(item);
+        });
+      }
+
+      elMockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = elMockDate.value;
+        const round = document.getElementById('mock-round').value.trim();
+        const listening = parseInt(document.getElementById('mock-listening').value, 10) || 0;
+        const reading = parseInt(document.getElementById('mock-reading').value, 10) || 0;
+        const p56Time = parseInt(document.getElementById('mock-p56').value, 10) || 0;
+        const p7Left = parseInt(document.getElementById('mock-p7-left').value, 10) || 0;
+        const notes = document.getElementById('mock-notes').value.trim();
+
+        const newRec = {
+          id: 'mock-' + Date.now(),
+          date,
+          round,
+          listening,
+          reading,
+          total: listening + reading,
+          p56Time,
+          p7Left,
+          notes
+        };
+
+        mockRecords.push(newRec);
+        saveJSON(STORAGE_KEYS.MOCKS, mockRecords);
+        elMockForm.reset();
+        elMockDate.value = TODAY_STR;
+        renderMockRecords();
+        showToast(`已儲存「${round}」總分 ${newRec.total} 分！`);
+      });
+
+      function renderResourcesHub() {
+        elResourcesHubGrid.innerHTML = '';
+
+        const allRes = [
+          ...Object.values(DEFAULT_RESOURCES).map(r => ({ ...r, isCustom: false })),
+          ...globalCustomResources.map(r => ({ ...r, isCustom: true }))
+        ];
+
+        allRes.forEach(res => {
+          const isVocab = res.id === 'vocabApp';
+          const hasVocabUrl = vocabAppUrl && vocabAppUrl.trim() !== '';
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'relative p-4 rounded-2xl bg-milk-bg/70 border border-milk-border hover:border-milk-accent hover:bg-milk-sub/50 transition-all flex flex-col justify-between gap-3 group';
+
+          const targetUrl = isVocab ? vocabAppUrl : res.url;
+          const isClickableLink = !isVocab || hasVocabUrl;
+
+          wrapper.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${res.isCustom ? 'bg-sage-light text-sage-dark border border-sage-border' : 'bg-milk-card text-milk-accent border border-milk-border'}">${escapeHtml(res.category)}</span>
+                <div class="flex items-center gap-1">
+                  ${res.isCustom ? `
+                    <button type="button" data-delete-global="${escapeHtml(res.id)}" title="刪除自訂資源" class="p-1 rounded-md text-milk-muted hover:text-terracotta hover:bg-terracotta-light transition-colors">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              <h3 class="text-sm font-bold text-milk-text group-hover:text-milk-accent transition-colors">${escapeHtml(res.name)}</h3>
+              <p class="text-xs text-milk-muted mt-1 leading-relaxed">${escapeHtml(res.desc || '')}</p>
+            </div>
+            <div>
+              ${isClickableLink
+                ? `<a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-sage-dark hover:underline">開啟網站 →</a>`
+                : `<button type="button" data-hub-vocab="1" class="text-xs font-semibold text-milk-accent hover:underline">點擊設定網址 →</button>`
+              }
+            </div>
+          `;
+
+          const vocabTrigger = wrapper.querySelector('[data-hub-vocab]');
+          if (vocabTrigger) {
+            vocabTrigger.addEventListener('click', openVocabModal);
+          }
+
+          const delBtn = wrapper.querySelector('[data-delete-global]');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              const id = delBtn.dataset.deleteGlobal;
+              globalCustomResources = globalCustomResources.filter(r => r.id !== id);
+              saveJSON(STORAGE_KEYS.GLOBAL_CUSTOM_RES, globalCustomResources);
+              renderResourcesHub();
+              showToast('已刪除常用資源');
+            });
+          }
+
+          elResourcesHubGrid.appendChild(wrapper);
+        });
+      }
+
+      // ---------------------------------------------------------
+      // 15. 頁籤切換、階段篩選、跳至今日、單字 App Modal
+      // ---------------------------------------------------------
+      function switchTab(tabName) {
+        if (tabName === 'schedule') {
+          elViewSchedule.classList.remove('hidden');
+          elViewTracker.classList.add('hidden');
+          elTabSchedule.classList.add('bg-milk-card', 'text-milk-text', 'shadow-sm', 'font-semibold');
+          elTabSchedule.classList.remove('text-milk-muted', 'font-medium');
+          elTabTracker.classList.remove('bg-milk-card', 'text-milk-text', 'shadow-sm', 'font-semibold');
+          elTabTracker.classList.add('text-milk-muted', 'font-medium');
+        } else {
+          elViewSchedule.classList.add('hidden');
+          elViewTracker.classList.remove('hidden');
+          elTabTracker.classList.add('bg-milk-card', 'text-milk-text', 'shadow-sm', 'font-semibold');
+          elTabTracker.classList.remove('text-milk-muted', 'font-medium');
+          elTabSchedule.classList.remove('bg-milk-card', 'text-milk-text', 'shadow-sm', 'font-semibold');
+          elTabSchedule.classList.add('text-milk-muted', 'font-medium');
+          renderMockRecords();
+          renderResourcesHub();
+        }
+      }
+
+      elTabSchedule.addEventListener('click', () => switchTab('schedule'));
+      elTabTracker.addEventListener('click', () => switchTab('tracker'));
+
+      document.querySelectorAll('.phase-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          activePhase = pill.dataset.phase;
+          document.querySelectorAll('.phase-pill').forEach(p => {
+            p.classList.remove('bg-milk-accent', 'text-white', 'font-semibold');
+            p.classList.add('bg-milk-card', 'border', 'border-milk-border', 'text-milk-muted', 'font-medium');
+          });
+          pill.classList.add('bg-milk-accent', 'text-white', 'font-semibold');
+          pill.classList.remove('bg-milk-card', 'border', 'border-milk-border', 'text-milk-muted', 'font-medium');
+          renderScheduleList();
+        });
+      });
+
+      document.getElementById('btn-jump-today').addEventListener('click', () => {
+        switchTab('schedule');
+        activePhase = 'all';
+        document.querySelectorAll('.phase-pill').forEach(p => {
+          const isAll = p.dataset.phase === 'all';
+          p.classList.toggle('bg-milk-accent', isAll);
+          p.classList.toggle('text-white', isAll);
+          p.classList.toggle('font-semibold', isAll);
+          p.classList.toggle('bg-milk-card', !isAll);
+          p.classList.toggle('text-milk-muted', !isAll);
+        });
+        selectedDateStr = SCHEDULE.some(d => d.dateStr === TODAY_STR) ? TODAY_STR : SCHEDULE[0].dateStr;
+        renderScheduleList();
+        renderDayDetail();
+        const activeBtn = elScheduleList.querySelector(`[data-date="${selectedDateStr}"]`);
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        showToast('已跳至今日衝刺進度');
+      });
+
+      function openVocabModal() {
+        elInputVocabUrl.value = vocabAppUrl;
+        elVocabModal.classList.remove('hidden');
+        elVocabModal.classList.add('flex');
+      }
+
+      function closeVocabModal() {
+        elVocabModal.classList.add('hidden');
+        elVocabModal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-vocab-modal').addEventListener('click', openVocabModal);
+      document.getElementById('btn-close-vocab-modal').addEventListener('click', closeVocabModal);
+      document.getElementById('btn-cancel-vocab').addEventListener('click', closeVocabModal);
+      elVocabModal.addEventListener('click', (e) => {
+        if (e.target === elVocabModal) closeVocabModal();
+      });
+
+      document.getElementById('btn-save-vocab').addEventListener('click', () => {
+        const url = normalizeUrl(elInputVocabUrl.value);
+        vocabAppUrl = url;
+        localStorage.setItem(STORAGE_KEYS.VOCAB_URL, vocabAppUrl);
+        localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(Date.now()));
+        scheduleAutoGistPush();
+        closeVocabModal();
+        renderDayDetail();
+        renderResourcesHub();
+        showToast(vocabAppUrl ? '自製單字 App 連結已儲存' : '已清除自製單字 App 連結');
+      });
+
+      // ---------------------------------------------------------
+      // 16. 跨裝置同步（GitHub Gist 自動同步 ＋ JSON 備份/還原）
+      // ---------------------------------------------------------
+      const GIST_FILENAME = 'toeic-hub-sync-data.json';
+      let gistConfig = loadJSON(STORAGE_KEYS.GIST_CONFIG, { token: '', gistId: '' });
+
+      const elSyncModal = document.getElementById('sync-modal');
+      const elSyncStatusDot = document.getElementById('sync-status-dot');
+      const elGistSyncState = document.getElementById('gist-sync-state');
+      const elInputGistToken = document.getElementById('input-gist-token');
+      const elInputGistId = document.getElementById('input-gist-id');
+
+      function buildSyncPayload() {
+        return {
+          version: 1,
+          updatedAt: Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || Date.now()),
+          completedTasks,
+          vocabAppUrl,
+          mockRecords,
+          taskStats,
+          taskCustomResources,
+          taskHiddenDefaultResources,
+          globalCustomResources
+        };
+      }
+
+      function applySyncPayload(data) {
+        if (!data || typeof data !== 'object') return false;
+        completedTasks = data.completedTasks || {};
+        vocabAppUrl = data.vocabAppUrl || '';
+        mockRecords = Array.isArray(data.mockRecords) ? data.mockRecords : [];
+        taskStats = data.taskStats || {};
+        taskCustomResources = data.taskCustomResources || {};
+        taskHiddenDefaultResources = data.taskHiddenDefaultResources || {};
+        globalCustomResources = Array.isArray(data.globalCustomResources) ? data.globalCustomResources : [];
+
+        saveJSON(STORAGE_KEYS.TASKS, completedTasks, true);
+        localStorage.setItem(STORAGE_KEYS.VOCAB_URL, vocabAppUrl);
+        saveJSON(STORAGE_KEYS.MOCKS, mockRecords, true);
+        saveJSON(STORAGE_KEYS.TASK_STATS, taskStats, true);
+        saveJSON(STORAGE_KEYS.TASK_CUSTOM_RES, taskCustomResources, true);
+        saveJSON(STORAGE_KEYS.TASK_HIDDEN_RES, taskHiddenDefaultResources, true);
+        saveJSON(STORAGE_KEYS.GLOBAL_CUSTOM_RES, globalCustomResources, true);
+        localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(data.updatedAt || Date.now()));
+
+        updateOverallProgress();
+        renderScheduleList();
+        renderDayDetail();
+        renderMockRecords();
+        renderResourcesHub();
+        return true;
+      }
+
+      function updateSyncBadgeUI(statusText, connected) {
+        elGistSyncState.textContent = statusText;
+        elGistSyncState.className = connected
+          ? 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sage-light text-sage-dark'
+          : 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-milk-sub text-milk-muted';
+        elSyncStatusDot.className = connected
+          ? 'w-2 h-2 rounded-full bg-sage'
+          : 'w-2 h-2 rounded-full bg-milk-border';
+      }
+
+      async function pushToGist(silent) {
+        if (!gistConfig.token) return;
+        const payloadStr = JSON.stringify(buildSyncPayload(), null, 2);
+        const headers = {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${gistConfig.token}`,
+          'Content-Type': 'application/json'
+        };
+
+        try {
+          let resp;
+          if (!gistConfig.gistId) {
+            resp = await fetch('https://api.github.com/gists', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                description: 'TOEIC 780+ 衝刺學習中樞 跨裝置同步資料',
+                public: false,
+                files: { [GIST_FILENAME]: { content: payloadStr } }
+              })
+            });
+          } else {
+            resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistConfig.gistId)}`, {
+              method: 'PATCH',
+              headers,
+              body: JSON.stringify({
+                files: { [GIST_FILENAME]: { content: payloadStr } }
+              })
+            });
+          }
+
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const json = await resp.json();
+          if (!gistConfig.gistId && json.id) {
+            gistConfig.gistId = json.id;
+            elInputGistId.value = json.id;
+            saveJSON(STORAGE_KEYS.GIST_CONFIG, gistConfig, true);
+          }
+          updateSyncBadgeUI('已連線同步', true);
+          if (!silent) showToast('雲端同步上傳成功！');
+        } catch (err) {
+          updateSyncBadgeUI('同步失敗', false);
+          if (!silent) showToast('雲端上傳失敗（請檢查 Token 或 Gist ID）');
+        }
+      }
+
+      async function pullFromGist(onlyIfNewer, silent) {
+        if (!gistConfig.token || !gistConfig.gistId) return;
+        try {
+          const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistConfig.gistId)}`, {
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: `Bearer ${gistConfig.token}`
+            }
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const json = await resp.json();
+          const file = json.files && json.files[GIST_FILENAME];
+          if (!file || !file.content) throw new Error('No sync file');
+          const remoteData = JSON.parse(file.content);
+          const localUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || 0);
+
+          if (onlyIfNewer && remoteData.updatedAt && remoteData.updatedAt <= localUpdatedAt) {
+            updateSyncBadgeUI('已連線同步', true);
+            return;
+          }
+
+          applySyncPayload(remoteData);
+          updateSyncBadgeUI('已連線同步', true);
+          if (!silent) showToast('已從雲端拉取最新進度！');
+        } catch (err) {
+          if (!silent) showToast('雲端拉取失敗（請檢查 Token 與 Gist ID）');
+        }
+      }
+
+      function scheduleAutoGistPush() {
+        if (!gistConfig.token || !gistConfig.gistId) return;
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          pushToGist(true);
+        }, 1800);
+      }
+
+      function openSyncModal() {
+        elInputGistToken.value = gistConfig.token || '';
+        elInputGistId.value = gistConfig.gistId || '';
+        updateSyncBadgeUI(gistConfig.token && gistConfig.gistId ? '已連線同步' : '未連線', !!(gistConfig.token && gistConfig.gistId));
+        elSyncModal.classList.remove('hidden');
+        elSyncModal.classList.add('flex');
+      }
+
+      function closeSyncModal() {
+        elSyncModal.classList.add('hidden');
+        elSyncModal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-sync-modal').addEventListener('click', openSyncModal);
+      document.getElementById('btn-close-sync-modal').addEventListener('click', closeSyncModal);
+      elSyncModal.addEventListener('click', (e) => {
+        if (e.target === elSyncModal) closeSyncModal();
+      });
+
+      document.getElementById('btn-gist-push').addEventListener('click', async () => {
+        gistConfig = {
+          token: elInputGistToken.value.trim(),
+          gistId: elInputGistId.value.trim()
+        };
+        if (!gistConfig.token) {
+          showToast('請先填入 GitHub Token');
+          return;
+        }
+        saveJSON(STORAGE_KEYS.GIST_CONFIG, gistConfig, true);
+        await pushToGist(false);
+      });
+
+      document.getElementById('btn-gist-pull').addEventListener('click', async () => {
+        gistConfig = {
+          token: elInputGistToken.value.trim(),
+          gistId: elInputGistId.value.trim()
+        };
+        if (!gistConfig.token || !gistConfig.gistId) {
+          showToast('拉取需要同時填入 Token 與 Gist ID');
+          return;
+        }
+        saveJSON(STORAGE_KEYS.GIST_CONFIG, gistConfig, true);
+        await pullFromGist(false, false);
+      });
+
+      document.getElementById('btn-gist-clear').addEventListener('click', () => {
+        gistConfig = { token: '', gistId: '' };
+        saveJSON(STORAGE_KEYS.GIST_CONFIG, gistConfig, true);
+        elInputGistToken.value = '';
+        elInputGistId.value = '';
+        updateSyncBadgeUI('未連線', false);
+        showToast('已解除雲端同步綁定');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `toeic-hub-backup-${TODAY_STR}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載 JSON 備份檔');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (applySyncPayload(parsed)) {
+              closeSyncModal();
+              showToast('已成功還原備份資料！');
+            }
+          } catch (err) {
+            showToast('JSON 格式錯誤，匯入失敗');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // ---------------------------------------------------------
+      // 17. 初始化應用程式
+      // ---------------------------------------------------------
+      updateCountdown();
+      updateOverallProgress();
+      renderScheduleList();
+      renderDayDetail();
+      updateTimerUI();
+      if (gistConfig.token && gistConfig.gistId) {
+        updateSyncBadgeUI('已連線同步', true);
+        pullFromGist(true, true);
+      }
+    })();
+  </script>
+</body>
+</html>

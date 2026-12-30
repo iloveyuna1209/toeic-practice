@@ -1,0 +1,18 @@
+{
+  "name": "TOEIC 780+ 衝刺學習中樞",
+  "short_name": "TOEIC 780+",
+  "description": "34 天個人化多益聽讀衝刺課表、YouTube 內嵌練習與正確率追蹤",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F3EE",
+  "theme_color": "#8C6F56",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

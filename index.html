@@ -348,6 +348,31 @@
     <!-- ===== VIEW 2: 模考分數追蹤 / 資源總覽 ===== -->
     <section id="view-tracker" class="hidden space-y-6">
 
+      <!-- 日常刷題數據彙整與衝刺分析建議 -->
+      <div id="practice-analytics-section" class="bg-milk-card rounded-2xl border border-milk-border shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-milk-border bg-gradient-to-r from-milk-card to-milk-sub/40 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sage-light text-sage-dark border border-sage-border flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <rect x="7" y="10" width="3" height="7" rx="1" />
+                <rect x="12" y="6" width="3" height="11" rx="1" />
+                <rect x="17" y="13" width="3" height="4" rx="1" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-milk-text">日常刷題數據彙整與衝刺分析建議</h2>
+              <p class="text-xs text-milk-muted">自動收集 34 天課表中有填寫的題數、正確率與閱讀單題耗時，即時產出弱點診斷</p>
+            </div>
+          </div>
+          <span id="analytics-record-count" class="px-3 py-1 rounded-xl text-xs font-semibold bg-milk-sub text-milk-accent border border-milk-border">0 筆練習紀錄</span>
+        </div>
+
+        <div id="analytics-content" class="p-5 sm:p-6 space-y-6">
+          <!-- JS 動態渲染 -->
+        </div>
+      </div>
+
       <!-- 上半部：模考成績與配速紀錄 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -1363,6 +1388,54 @@
         elOverallProgressBar.style.width = `${pct}%`;
       }
 
+      function getTaskMeta(task) {
+        const title = String(task.title || '');
+        if (/^Part 5\b/i.test(title) && !/Part 5[–-]7/i.test(title)) {
+          return { isReading: true, skill: 'reading', partGroup: 'Part 5', targetSecPerQ: 22, warnSecPerQ: 32 };
+        }
+        if (/Part 6 \+ Part 7/i.test(title)) {
+          return { isReading: true, skill: 'reading', partGroup: 'Part 6 + Part 7', targetSecPerQ: 55, warnSecPerQ: 70 };
+        }
+        if (/Part 5[–-]7/i.test(title)) {
+          return { isReading: true, skill: 'reading', partGroup: 'Part 5–7 錯題重刷', targetSecPerQ: 45, warnSecPerQ: 60 };
+        }
+        if (/Part 1[–-]7/i.test(title)) {
+          return { isReading: true, skill: 'mixed', partGroup: 'Part 1–7 全真模考', targetSecPerQ: 45, warnSecPerQ: 60 };
+        }
+        if (/^Part 2\b/i.test(title)) {
+          return { isReading: false, skill: 'listening', partGroup: 'Part 2', targetSecPerQ: null, warnSecPerQ: null };
+        }
+        if (/Part 3 \+ Part 4/i.test(title)) {
+          return { isReading: false, skill: 'listening', partGroup: 'Part 3 + Part 4', targetSecPerQ: null, warnSecPerQ: null };
+        }
+        if (/Part 1[–-]4/i.test(title)) {
+          return { isReading: false, skill: 'listening', partGroup: 'Part 1–4 聽力實戰', targetSecPerQ: null, warnSecPerQ: null };
+        }
+        return { isReading: false, skill: 'other', partGroup: title || '其他任務', targetSecPerQ: null, warnSecPerQ: null };
+      }
+
+      function formatSecPerQuestion(sec) {
+        if (sec === null || sec === undefined || isNaN(sec) || sec <= 0) return '--';
+        const rounded = Math.round(sec * 10) / 10;
+        if (rounded < 60) {
+          return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} 秒`;
+        }
+        const m = Math.floor(rounded / 60);
+        const s = Math.round(rounded % 60);
+        return s === 0 ? `${m} 分` : `${m} 分 ${String(s).padStart(2, '0')} 秒`;
+      }
+
+      function computePaceResult(totalRaw, durationMinRaw) {
+        const total = Number(totalRaw);
+        const durMin = Number(durationMinRaw);
+        const hasDur = durationMinRaw !== '' && durationMinRaw !== null && durationMinRaw !== undefined;
+        if (!hasDur || isNaN(total) || isNaN(durMin) || total <= 0 || durMin <= 0) {
+          return { valid: false, secPerQ: null, durationMin: null };
+        }
+        const secPerQ = (durMin * 60) / total;
+        return { valid: true, secPerQ, durationMin: durMin };
+      }
+
       function computeStatResult(totalRaw, correctRaw) {
         const hasTotal = totalRaw !== '' && totalRaw !== null && totalRaw !== undefined;
         const hasCorrect = correctRaw !== '' && correctRaw !== null && correctRaw !== undefined;
@@ -1509,42 +1582,63 @@
       }
 
       // ---------------------------------------------------------
-      // 10. 局部更新單一任務卡片的正確率 UI（避免重繪中斷影片）
+      // 10. 局部更新單一任務卡片的正確率與閱讀配速 UI（避免重繪中斷影片）
       // ---------------------------------------------------------
-      function applyStatToCardDOM(cardEl, totalRaw, correctRaw) {
+      function applyStatToCardDOM(cardEl, totalRaw, correctRaw, durationMinRaw, taskMeta) {
         const res = computeStatResult(totalRaw, correctRaw);
         const elPct = cardEl.querySelector('.stat-accuracy-text');
         const elBar = cardEl.querySelector('.stat-accuracy-bar');
         const elWarn = cardEl.querySelector('.stat-warning');
 
-        if (!elPct || !elBar || !elWarn) return;
-
-        if (res.state === 'empty') {
-          elPct.textContent = '--%';
-          elPct.className = 'stat-accuracy-text text-lg font-bold text-milk-muted font-mono';
-          elBar.style.width = '0%';
-          elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-border';
-          elWarn.classList.add('hidden');
-        } else if (res.state === 'invalid') {
-          elPct.textContent = '錯誤';
-          elPct.className = 'stat-accuracy-text text-sm font-bold text-terracotta';
-          elBar.style.width = '0%';
-          elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-terracotta';
-          elWarn.classList.remove('hidden');
-        } else {
-          elPct.textContent = `${res.pct}%`;
-          elWarn.classList.add('hidden');
-          elBar.style.width = `${Math.min(100, res.pct)}%`;
-
-          if (res.pct >= 80) {
-            elPct.className = 'stat-accuracy-text text-lg font-bold text-sage-dark font-mono';
-            elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-sage';
-          } else if (res.pct >= 60) {
-            elPct.className = 'stat-accuracy-text text-lg font-bold text-milk-accent font-mono';
-            elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-accent';
-          } else {
-            elPct.className = 'stat-accuracy-text text-lg font-bold text-terracotta font-mono';
+        if (elPct && elBar && elWarn) {
+          if (res.state === 'empty') {
+            elPct.textContent = '--%';
+            elPct.className = 'stat-accuracy-text text-lg font-bold text-milk-muted font-mono';
+            elBar.style.width = '0%';
+            elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-border';
+            elWarn.classList.add('hidden');
+          } else if (res.state === 'invalid') {
+            elPct.textContent = '錯誤';
+            elPct.className = 'stat-accuracy-text text-sm font-bold text-terracotta';
+            elBar.style.width = '0%';
             elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-terracotta';
+            elWarn.classList.remove('hidden');
+          } else {
+            elPct.textContent = `${res.pct}%`;
+            elWarn.classList.add('hidden');
+            elBar.style.width = `${Math.min(100, res.pct)}%`;
+
+            if (res.pct >= 80) {
+              elPct.className = 'stat-accuracy-text text-lg font-bold text-sage-dark font-mono';
+              elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-sage';
+            } else if (res.pct >= 60) {
+              elPct.className = 'stat-accuracy-text text-lg font-bold text-milk-accent font-mono';
+              elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-milk-accent';
+            } else {
+              elPct.className = 'stat-accuracy-text text-lg font-bold text-terracotta font-mono';
+              elBar.className = 'stat-accuracy-bar h-full rounded-full transition-all duration-200 bg-terracotta';
+            }
+          }
+        }
+
+        // 更新閱讀平均單題耗時
+        const elPace = cardEl.querySelector('.stat-pace-text');
+        if (elPace) {
+          const pace = computePaceResult(totalRaw, durationMinRaw);
+          if (!pace.valid) {
+            elPace.textContent = '--';
+            elPace.className = 'stat-pace-text text-sm font-bold text-milk-muted font-mono';
+          } else {
+            elPace.textContent = `${formatSecPerQuestion(pace.secPerQ)}/題`;
+            const target = taskMeta && taskMeta.targetSecPerQ ? taskMeta.targetSecPerQ : 45;
+            const warn = taskMeta && taskMeta.warnSecPerQ ? taskMeta.warnSecPerQ : 60;
+            if (pace.secPerQ <= target) {
+              elPace.className = 'stat-pace-text text-sm font-bold text-sage-dark font-mono';
+            } else if (pace.secPerQ <= warn) {
+              elPace.className = 'stat-pace-text text-sm font-bold text-milk-accent font-mono';
+            } else {
+              elPace.className = 'stat-pace-text text-sm font-bold text-terracotta font-mono';
+            }
           }
         }
       }
@@ -1570,7 +1664,8 @@
 
         day.tasks.forEach((task, idx) => {
           const isChecked = !!completedTasks[task.id];
-          const stats = taskStats[task.id] || { total: '', correct: '' };
+          const stats = taskStats[task.id] || { total: '', correct: '', durationMin: '' };
+          const taskMeta = getTaskMeta(task);
           const taskResources = getTaskResources(task);
 
           const card = document.createElement('div');
@@ -1739,27 +1834,53 @@
                   </div>
                 </div>
                 <p class="stat-warning hidden text-[11px] text-terracotta mt-1.5 font-medium">答對題數不可大於練習題數</p>
+                ${taskMeta.isReading ? `
+                  <div class="mt-2.5 pt-2.5 border-t border-milk-border/70 grid grid-cols-2 gap-2 items-end">
+                    <div>
+                      <label class="block text-[11px] font-medium text-milk-muted mb-1">總用時（分）</label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="300"
+                        step="0.5"
+                        inputmode="decimal"
+                        placeholder="${taskMeta.partGroup === 'Part 5' ? '例：7' : '例：25'}"
+                        value="${escapeHtml(stats.durationMin !== undefined ? stats.durationMin : '')}"
+                        data-stat-field="durationMin"
+                        class="no-spin w-full px-2.5 py-1.5 rounded-lg bg-milk-bg border border-milk-border text-sm font-semibold text-milk-text focus:outline-none focus:border-milk-accent"
+                      />
+                    </div>
+                    <div class="px-2 py-1.5 rounded-lg bg-milk-sub/60 border border-milk-border/70 text-right">
+                      <span class="block text-[10px] font-medium text-milk-muted">平均每題</span>
+                      <span class="stat-pace-text text-sm font-bold text-milk-muted font-mono">--</span>
+                    </div>
+                  </div>
+                ` : ''}
               </div>
             </div>
           `;
 
-          // 初始化該卡片的正確率顯示
-          applyStatToCardDOM(card, stats.total, stats.correct);
+          // 初始化該卡片的正確率與配速顯示
+          applyStatToCardDOM(card, stats.total, stats.correct, stats.durationMin, taskMeta);
 
-          // 綁定題數輸入（局部更新，不中斷正在播放的 YouTube）
+          // 綁定題數與用時輸入（局部更新，不中斷正在播放的 YouTube）
           const inputTotal = card.querySelector('[data-stat-field="total"]');
           const inputCorrect = card.querySelector('[data-stat-field="correct"]');
+          const inputDuration = card.querySelector('[data-stat-field="durationMin"]');
           const handleStatInput = () => {
+            const durVal = inputDuration ? inputDuration.value : (taskStats[task.id] && taskStats[task.id].durationMin) || '';
             taskStats[task.id] = {
               total: inputTotal.value,
-              correct: inputCorrect.value
+              correct: inputCorrect.value,
+              durationMin: durVal
             };
             saveJSON(STORAGE_KEYS.TASK_STATS, taskStats);
-            applyStatToCardDOM(card, inputTotal.value, inputCorrect.value);
+            applyStatToCardDOM(card, inputTotal.value, inputCorrect.value, durVal, taskMeta);
             updateDayAccuracyHeader(day);
           };
           inputTotal.addEventListener('input', handleStatInput);
           inputCorrect.addEventListener('input', handleStatInput);
+          if (inputDuration) inputDuration.addEventListener('input', handleStatInput);
 
           // 綁定勾選完成
           card.querySelector('.task-checkbox').addEventListener('click', () => {
@@ -2096,8 +2217,415 @@
       });
 
       // ---------------------------------------------------------
-      // 14. 模考分數追蹤與資源總覽
+      // 14. 日常刷題數據彙整分析、模考分數追蹤與資源總覽
       // ---------------------------------------------------------
+      const elAnalyticsCount = document.getElementById('analytics-record-count');
+      const elAnalyticsContent = document.getElementById('analytics-content');
+
+      function collectPracticeRecords() {
+        const records = [];
+        SCHEDULE.forEach(day => {
+          day.tasks.forEach(task => {
+            const st = taskStats[task.id];
+            if (!st) return;
+            const res = computeStatResult(st.total, st.correct);
+            if (res.state !== 'valid') return;
+            const meta = getTaskMeta(task);
+            const pace = meta.isReading ? computePaceResult(st.total, st.durationMin) : { valid: false, secPerQ: null, durationMin: null };
+            records.push({
+              dateStr: day.dateStr,
+              shortDate: day.shortDate,
+              weekday: day.weekday,
+              taskId: task.id,
+              title: task.title,
+              meta,
+              total: res.total,
+              correct: res.correct,
+              pct: res.pct,
+              durationMin: pace.valid ? pace.durationMin : null,
+              secPerQ: pace.valid ? pace.secPerQ : null
+            });
+          });
+        });
+        return records;
+      }
+
+      function buildDiagnosticAdvice(records, groupStats, overallAcc, listeningStats, readingStats) {
+        const advices = [];
+
+        // 1. 整體正確率定位
+        if (overallAcc >= 82) {
+          advices.push({
+            level: 'good',
+            tag: '整體實力',
+            title: `整體平均正確率達 ${overallAcc}%，已穩居 780+ 衝刺區間`,
+            detail: '維持目前手感，平日可把重點放在「閱讀配速壓縮」與「英澳腔盲區收斂」，向 830–860+ 推進。'
+          });
+        } else if (overallAcc >= 70) {
+          advices.push({
+            level: 'warn',
+            tag: '衝刺關鍵',
+            title: `整體平均正確率 ${overallAcc}%，距離 780+ 安全線（約 80%）只差臨門一腳`,
+            detail: '優先鎖定下方正確率最低的 1–2 個 Part 集中火力檢討，比盲目刷更多新題提分更快。'
+          });
+        } else {
+          advices.push({
+            level: 'alert',
+            tag: '優先補洞',
+            title: `整體平均正確率 ${overallAcc}%，建議先抓準度再衝速度`,
+            detail: '現階段錯題價值最高：每寫完一回務必把錯題歸類（單字看不懂／文法結構／聽力恍神或英澳腔），避免重複掉進同一個陷阱。'
+          });
+        }
+
+        // 2. 聽力 vs 閱讀平衡
+        if (listeningStats.total > 0 && readingStats.total > 0) {
+          const lAcc = Math.round((listeningStats.correct / listeningStats.total) * 1000) / 10;
+          const rAcc = Math.round((readingStats.correct / readingStats.total) * 1000) / 10;
+          const diff = Math.round((lAcc - rAcc) * 10) / 10;
+          if (diff >= 10) {
+            advices.push({
+              level: 'warn',
+              tag: '聽讀失衡',
+              title: `聽力（${lAcc}%）領先閱讀（${rAcc}%）達 ${diff}%`,
+              detail: '閱讀是主要提分瓶頸。建議嚴格把 Part 5+6 壓縮在 18 分鐘內，並加強 Part 7「先看題幹 → 掃描關鍵字定位」的同義替換訓練。'
+            });
+          } else if (diff <= -10) {
+            advices.push({
+              level: 'warn',
+              tag: '聽讀失衡',
+              title: `閱讀（${rAcc}%）領先聽力（${lAcc}%）達 ${Math.abs(diff)}%`,
+              detail: '聽力還有很大拿分空間（多益聽力通常比閱讀更好拉分）。建議 Part 3/4 維持 1.2x 預讀題幹，針對英澳腔錯題看逐字稿跟讀 3 遍。'
+            });
+          }
+        }
+
+        // 3. 各 Part 具體弱點與閱讀配速診斷
+        groupStats.forEach(g => {
+          // 正確率偏低診斷
+          if (g.acc < 75) {
+            const prescriptionMap = {
+              'Part 2': '專注聽開頭前 2 個字（Wh- 疑問詞 / 助動詞），小心「同音陷阱」與「間接回答（I haven\'t checked yet / Ask Tom）」。',
+              'Part 3 + Part 4': '音檔播完上一題立刻跳下一題預讀題幹！錯題只挑聽不懂的英澳腔段落跟讀 3 遍建立語音反射。',
+              'Part 1–4 聽力實戰': '檢查是否在 60 題後出現疲勞恍神；漏聽一題立刻果斷猜答案，絕不影響下一題組預讀。',
+              'Part 5': '把錯題分成「詞性、時態、連接詞/介系詞、單字」四類；詞性題應看空格前後 3 個字 10 秒秒殺。',
+              'Part 6 + Part 7': '不要從頭逐字翻譯！Part 6 句子插入題看前後轉折詞；Part 7 先看題幹關鍵字再回文掃描，檢討正確選項與原文的同義替換。',
+              'Part 5–7 錯題重刷': '錯題重刷仍低於 75% 代表觀念還沒內化，建議把錯題關鍵考點抄進自製單字 App 強化記憶。'
+            };
+            advices.push({
+              level: 'alert',
+              tag: `${g.name} 弱點`,
+              title: `${g.name} 平均正確率 ${g.acc}%（共練 ${g.total} 題）偏低`,
+              detail: prescriptionMap[g.name] || '建議針對此題型集中整理錯題原因，連續 3 天重點複習。'
+            });
+          }
+
+          // 閱讀單題耗時診斷
+          if (g.isReading && g.avgSecPerQ !== null) {
+            if (g.name === 'Part 5' && g.avgSecPerQ > g.targetSecPerQ) {
+              const est30Min = Math.round((g.avgSecPerQ * 30) / 60 * 10) / 10;
+              advices.push({
+                level: g.avgSecPerQ > g.warnSecPerQ ? 'alert' : 'warn',
+                tag: 'Part 5 配速',
+                title: `Part 5 平均每題 ${formatSecPerQuestion(g.avgSecPerQ)}（目標 ≤ ${g.targetSecPerQ} 秒）`,
+                detail: `換算正式考場 30 題約需 ${est30Min} 分鐘（理想 ≤ 10 分鐘），會嚴重壓縮 Part 7 時間。下次務必開 7 分鐘計時器，卡住超過 20 秒的單字題直接標記跳過。`
+              });
+            } else if (g.name === 'Part 6 + Part 7' && g.avgSecPerQ > g.targetSecPerQ) {
+              const est70Min = Math.round((g.avgSecPerQ * 70) / 60 * 10) / 10;
+              advices.push({
+                level: g.avgSecPerQ > g.warnSecPerQ ? 'alert' : 'warn',
+                tag: 'Part 6/7 配速',
+                title: `Part 6 + Part 7 平均每題 ${formatSecPerQuestion(g.avgSecPerQ)}（目標 ≤ ${g.targetSecPerQ} 秒）`,
+                detail: `換算正式考場 70 題約需 ${est70Min} 分鐘（閱讀全回共 75 分鐘），容易造成最後 10 題寫不完。建議雙/三篇題組先看題目定位跨篇資訊，不再逐句精讀。`
+              });
+            } else if (g.avgSecPerQ <= g.targetSecPerQ && g.acc < 75) {
+              advices.push({
+                level: 'warn',
+                tag: `${g.name} 節奏`,
+                title: `${g.name} 速度達標（${formatSecPerQuestion(g.avgSecPerQ)}/題），但正確率偏低（${g.acc}%）`,
+                detail: '目前有「為了搶快而掉進陷阱」的跡象，可以稍微放慢每題 5 秒，確認關鍵轉折詞與同義替換再下筆。'
+              });
+            } else if (g.avgSecPerQ <= g.targetSecPerQ && g.acc >= 80) {
+              advices.push({
+                level: 'good',
+                tag: `${g.name} 達標`,
+                title: `${g.name} 兼具速度（${formatSecPerQuestion(g.avgSecPerQ)}/題）與準度（${g.acc}%）`,
+                detail: '配速與正確率都已進入 780+ 實戰標準，維持這套做題節奏即可。'
+              });
+            }
+          }
+
+          // 近期趨勢（至少 2 筆紀錄）
+          if (g.items.length >= 2) {
+            const latest = g.items[g.items.length - 1];
+            const prevItems = g.items.slice(0, -1);
+            const prevTotal = prevItems.reduce((s, x) => s + x.total, 0);
+            const prevCorrect = prevItems.reduce((s, x) => s + x.correct, 0);
+            const prevAcc = prevTotal > 0 ? Math.round((prevCorrect / prevTotal) * 1000) / 10 : 0;
+            const delta = Math.round((latest.pct - prevAcc) * 10) / 10;
+            if (delta >= 6) {
+              advices.push({
+                level: 'good',
+                tag: '明顯進步',
+                title: `${g.name} 最近一次（${latest.shortDate}）正確率 ${latest.pct}%，較前期提升 +${delta}%`,
+                detail: '訓練方向正確！把這次做對的手感與解題流程固定下來。'
+              });
+            } else if (delta <= -8) {
+              advices.push({
+                level: 'warn',
+                tag: '狀態波動',
+                title: `${g.name} 最近一次（${latest.shortDate}）正確率 ${latest.pct}%，較前期下滑 ${delta}%`,
+                detail: '可能是該回題目較難或當時專注度下降，建議回頭翻一下那天的錯題確認原因。'
+              });
+            }
+          }
+        });
+
+        // 4. 若閱讀完全沒填用時，提醒補填
+        const hasReadingNoDur = records.some(r => r.meta.isReading && r.durationMin === null);
+        const hasAnyReadingDur = records.some(r => r.meta.isReading && r.durationMin !== null);
+        if (hasReadingNoDur && !hasAnyReadingDur) {
+          advices.push({
+            level: 'info',
+            tag: '配速提示',
+            title: '閱讀任務尚未填寫「總用時（分）」',
+            detail: '在每日課表的閱讀任務右側補上花費分鐘數，系統就能幫你精算平均每題秒數並評估正式考場是否寫得完。'
+          });
+        }
+
+        return advices.slice(0, 6);
+      }
+
+      function renderPracticeAnalytics() {
+        const records = collectPracticeRecords();
+        elAnalyticsCount.textContent = `${records.length} 筆練習紀錄`;
+
+        if (records.length === 0) {
+          elAnalyticsContent.innerHTML = `
+            <div class="p-8 text-center rounded-2xl border border-dashed border-milk-border bg-milk-bg/50">
+              <p class="text-sm font-semibold text-milk-text">尚無日常刷題紀錄</p>
+              <p class="text-xs text-milk-muted mt-1.5 leading-relaxed">
+                在「每日衝刺課表」右側填入練習題數、答對題數（閱讀任務可再填總用時分鐘），這裡就會自動彙整各 Part 正確率、平均單題秒數與個人化衝刺建議。
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const totalQuestions = records.reduce((s, r) => s + r.total, 0);
+        const totalCorrect = records.reduce((s, r) => s + r.correct, 0);
+        const overallAcc = Math.round((totalCorrect / totalQuestions) * 1000) / 10;
+
+        // 聽力 / 閱讀統計
+        const listeningStats = { total: 0, correct: 0 };
+        const readingStats = { total: 0, correct: 0, timedTotal: 0, timedSec: 0 };
+
+        // 按 partGroup 分組
+        const groupMap = new Map();
+        records.forEach(r => {
+          if (r.meta.skill === 'listening') {
+            listeningStats.total += r.total;
+            listeningStats.correct += r.correct;
+          } else if (r.meta.skill === 'reading') {
+            readingStats.total += r.total;
+            readingStats.correct += r.correct;
+          }
+          if (r.meta.isReading && r.durationMin !== null) {
+            readingStats.timedTotal += r.total;
+            readingStats.timedSec += r.durationMin * 60;
+          }
+
+          const key = r.meta.partGroup;
+          if (!groupMap.has(key)) {
+            groupMap.set(key, {
+              name: key,
+              isReading: r.meta.isReading,
+              targetSecPerQ: r.meta.targetSecPerQ,
+              warnSecPerQ: r.meta.warnSecPerQ,
+              total: 0,
+              correct: 0,
+              timedTotal: 0,
+              timedSec: 0,
+              items: []
+            });
+          }
+          const g = groupMap.get(key);
+          g.total += r.total;
+          g.correct += r.correct;
+          if (r.durationMin !== null) {
+            g.timedTotal += r.total;
+            g.timedSec += r.durationMin * 60;
+          }
+          g.items.push(r);
+        });
+
+        const groupStats = Array.from(groupMap.values()).map(g => ({
+          ...g,
+          acc: Math.round((g.correct / g.total) * 1000) / 10,
+          avgSecPerQ: g.timedTotal > 0 ? g.timedSec / g.timedTotal : null
+        }));
+
+        const sortedByWeak = [...groupStats].sort((a, b) => a.acc - b.acc);
+        const weakest = sortedByWeak[0];
+        const avgReadingSec = readingStats.timedTotal > 0 ? readingStats.timedSec / readingStats.timedTotal : null;
+
+        const advices = buildDiagnosticAdvice(records, groupStats, overallAcc, listeningStats, readingStats);
+
+        const adviceStyleMap = {
+          good: 'bg-sage-light/70 border-sage-border text-sage-dark',
+          warn: 'bg-milk-sub/80 border-milk-border text-milk-accent',
+          alert: 'bg-terracotta-light border-terracotta-border text-terracotta',
+          info: 'bg-milk-bg border-milk-border text-milk-muted'
+        };
+
+        const groupCardsHtml = groupStats.map(g => {
+          const accColor = g.acc >= 80 ? 'text-sage-dark' : g.acc >= 60 ? 'text-milk-accent' : 'text-terracotta';
+          const barColor = g.acc >= 80 ? 'bg-sage' : g.acc >= 60 ? 'bg-milk-accent' : 'bg-terracotta';
+
+          let paceBadgeHtml = '';
+          if (g.isReading) {
+            if (g.avgSecPerQ !== null) {
+              const isFast = g.avgSecPerQ <= g.targetSecPerQ;
+              const isSlow = g.avgSecPerQ > g.warnSecPerQ;
+              const paceCls = isFast
+                ? 'bg-sage-light text-sage-dark border-sage-border'
+                : isSlow
+                  ? 'bg-terracotta-light text-terracotta border-terracotta-border'
+                  : 'bg-milk-sub text-milk-accent border-milk-border';
+              const paceLabel = isFast ? '配速達標' : isSlow ? '超時警示' : '略慢可壓縮';
+              paceBadgeHtml = `
+                <div class="mt-2.5 pt-2 border-t border-milk-border/60 flex items-center justify-between gap-2 text-xs">
+                  <span class="text-milk-muted">平均每題 <strong class="text-milk-text font-mono">${formatSecPerQuestion(g.avgSecPerQ)}</strong> <span class="text-[11px]">(目標 ≤ ${g.targetSecPerQ}秒)</span></span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${paceCls}">${paceLabel}</span>
+                </div>
+              `;
+            } else {
+              paceBadgeHtml = `
+                <div class="mt-2.5 pt-2 border-t border-milk-border/60 text-[11px] text-milk-muted">
+                  尚未填寫閱讀用時（填寫後自動分析單題配速）
+                </div>
+              `;
+            }
+          }
+
+          return `
+            <div class="p-4 rounded-2xl bg-milk-bg/70 border border-milk-border flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-sm font-bold text-milk-text">${escapeHtml(g.name)}</span>
+                  <span class="text-lg font-bold font-mono ${accColor}">${g.acc}%</span>
+                </div>
+                <div class="w-full h-2 bg-milk-sub rounded-full overflow-hidden mb-2">
+                  <div class="h-full rounded-full ${barColor}" style="width: ${Math.min(100, g.acc)}%;"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-milk-muted">
+                  <span>練習 ${g.items.length} 次 · 共 ${g.total} 題</span>
+                  <span>答對 ${g.correct} 題</span>
+                </div>
+              </div>
+              ${paceBadgeHtml}
+            </div>
+          `;
+        }).join('');
+
+        const adviceHtml = advices.map(a => `
+          <div class="p-3.5 rounded-xl border ${adviceStyleMap[a.level] || adviceStyleMap.info}">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-milk-card/90 border border-current/20">${escapeHtml(a.tag)}</span>
+              <span class="text-sm font-bold text-milk-text">${escapeHtml(a.title)}</span>
+            </div>
+            <p class="text-xs text-milk-muted leading-relaxed">${escapeHtml(a.detail)}</p>
+          </div>
+        `).join('');
+
+        const recentRowsHtml = [...records].reverse().map(r => {
+          const accCls = r.pct >= 80 ? 'text-sage-dark' : r.pct >= 60 ? 'text-milk-accent' : 'text-terracotta';
+          return `
+            <tr class="border-t border-milk-border/60 hover:bg-milk-sub/30 transition-colors">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <button type="button" data-jump-date="${r.dateStr}" class="text-xs font-semibold text-milk-accent hover:underline">${r.shortDate} (${r.weekday})</button>
+              </td>
+              <td class="py-2.5 px-3 text-xs font-bold text-milk-text">${escapeHtml(r.title)}</td>
+              <td class="py-2.5 px-3 text-xs text-milk-muted font-mono">${r.correct} / ${r.total}</td>
+              <td class="py-2.5 px-3 text-xs font-bold font-mono ${accCls}">${r.pct}%</td>
+              <td class="py-2.5 px-3 text-xs text-milk-muted font-mono">${r.durationMin !== null ? `${r.durationMin} 分` : '--'}</td>
+              <td class="py-2.5 px-3 text-xs font-semibold text-milk-text font-mono">${r.secPerQ !== null ? `${formatSecPerQuestion(r.secPerQ)}/題` : '--'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        elAnalyticsContent.innerHTML = `
+          <!-- 4 格總覽 KPI -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-2xl bg-milk-bg border border-milk-border">
+              <span class="text-xs text-milk-muted block">累計刷題總數</span>
+              <span class="text-2xl font-bold text-milk-text font-mono mt-0.5 block">${totalQuestions} <span class="text-xs font-normal text-milk-muted">題</span></span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-milk-bg border border-milk-border">
+              <span class="text-xs text-milk-muted block">整體平均正確率</span>
+              <span class="text-2xl font-bold font-mono mt-0.5 block ${overallAcc >= 80 ? 'text-sage-dark' : overallAcc >= 60 ? 'text-milk-accent' : 'text-terracotta'}">${overallAcc}%</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-milk-bg border border-milk-border">
+              <span class="text-xs text-milk-muted block">閱讀平均單題耗時</span>
+              <span class="text-2xl font-bold text-milk-text font-mono mt-0.5 block">${avgReadingSec !== null ? formatSecPerQuestion(avgReadingSec) : '--'}</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-milk-bg border border-milk-border">
+              <span class="text-xs text-milk-muted block">最需優先補強</span>
+              <span class="text-base sm:text-lg font-bold text-terracotta mt-1 block truncate">${weakest ? `${escapeHtml(weakest.name)} (${weakest.acc}%)` : '--'}</span>
+            </div>
+          </div>
+
+          <!-- 各 Part 表現與閱讀配速卡片 -->
+          <div>
+            <h3 class="text-sm font-bold text-milk-text mb-3">各 Part 答題表現與閱讀配速</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              ${groupCardsHtml}
+            </div>
+          </div>
+
+          <!-- 個人化衝刺分析建議 -->
+          <div>
+            <h3 class="text-sm font-bold text-milk-text mb-3">系統診斷與衝刺建議</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${adviceHtml}
+            </div>
+          </div>
+
+          <!-- 可展開：所有有紀錄任務明細表 -->
+          <details class="rounded-2xl border border-milk-border bg-milk-bg/50 overflow-hidden">
+            <summary class="px-4 py-3 text-xs font-bold text-milk-text cursor-pointer hover:bg-milk-sub/50 transition-colors select-none">
+              展開所有有紀錄的任務明細（共 ${records.length} 筆，點擊日期可跳回該日課表）
+            </summary>
+            <div class="overflow-x-auto bg-milk-card">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-milk-sub/50 text-[11px] font-bold text-milk-muted">
+                    <th class="py-2 px-3">日期</th>
+                    <th class="py-2 px-3">練習項目</th>
+                    <th class="py-2 px-3">答對/總題</th>
+                    <th class="py-2 px-3">正確率</th>
+                    <th class="py-2 px-3">總用時</th>
+                    <th class="py-2 px-3">平均單題</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recentRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        `;
+
+        // 點擊明細表日期跳轉回課表該日
+        elAnalyticsContent.querySelectorAll('[data-jump-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedDateStr = btn.dataset.jumpDate;
+            switchTab('schedule');
+            renderScheduleList();
+            renderDayDetail();
+          });
+        });
+      }
+
       const elMockForm = document.getElementById('mock-record-form');
       const elMockDate = document.getElementById('mock-date');
       const elMockRecordsList = document.getElementById('mock-records-list');
@@ -2293,6 +2821,7 @@
           elTabTracker.classList.remove('text-milk-muted', 'font-medium');
           elTabSchedule.classList.remove('bg-milk-card', 'text-milk-text', 'shadow-sm', 'font-semibold');
           elTabSchedule.classList.add('text-milk-muted', 'font-medium');
+          renderPracticeAnalytics();
           renderMockRecords();
           renderResourcesHub();
         }
@@ -2411,6 +2940,7 @@
         updateOverallProgress();
         renderScheduleList();
         renderDayDetail();
+        renderPracticeAnalytics();
         renderMockRecords();
         renderResourcesHub();
         return true;

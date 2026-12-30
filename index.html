@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#8C6F56" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="TOEIC 780+" />
+  <meta name="apple-mobile-web-app-title" content="TOEIC 不再拖任何一刻" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>TOEIC 780+ 衝刺學習中樞（2026/12/29 – 2027/01/31）</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <title>TOEIC 不再拖任何一刻（2026/12/29 – 2027/01/31）</title>
   <!-- Google Fonts: Inter & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -105,14 +105,11 @@
       <!-- Top Row -->
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-milk-sub border border-milk-border flex items-center justify-center shrink-0 text-milk-accent">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-              <path d="M9 10l2 2 4-4" />
-            </svg>
+          <div class="w-11 h-11 rounded-xl bg-milk-card border border-milk-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+            <img src="./icon.png" alt="TOEIC 不再拖任何一刻" class="w-full h-full object-cover" />
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-milk-text">TOEIC 780+ 衝刺學習中樞</h1>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-milk-text">TOEIC 不再拖任何一刻</h1>
             <p class="text-xs sm:text-sm text-milk-muted mt-0.5">34 天個人化作戰計畫（2026/12/29 – 2027/01/31）</p>
           </div>
         </div>
@@ -2445,7 +2442,7 @@
               method: 'POST',
               headers,
               body: JSON.stringify({
-                description: 'TOEIC 780+ 衝刺學習中樞 跨裝置同步資料',
+                description: 'TOEIC 不再拖任何一刻 跨裝置同步資料',
                 public: false,
                 files: { [GIST_FILENAME]: { content: payloadStr } }
               })

@@ -1,6 +1,6 @@
 {
-  "name": "TOEIC 780+ 衝刺學習中樞",
-  "short_name": "TOEIC 780+",
+  "name": "TOEIC 不再拖任何一刻",
+  "short_name": "TOEIC 不再拖任何一刻",
   "description": "34 天個人化多益聽讀衝刺課表、YouTube 內嵌練習與正確率追蹤",
   "start_url": "./",
   "display": "standalone",
@@ -9,9 +9,9 @@
   "lang": "zh-Hant",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

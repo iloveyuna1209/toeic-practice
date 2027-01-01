@@ -105,9 +105,17 @@
       <!-- Top Row -->
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-milk-card border border-milk-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+          <button id="btn-open-artwork" type="button" title="點擊放大檢視插畫" aria-label="放大檢視主畫面插畫" class="group relative w-11 h-11 rounded-xl bg-milk-card border border-milk-border flex items-center justify-center shrink-0 overflow-hidden shadow-2xs cursor-pointer hover:border-milk-accent hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-milk-accent/40">
             <img src="./icon.png" alt="TOEIC 不再拖任何一刻" class="w-full h-full object-cover" />
-          </div>
+            <span class="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-center justify-center">
+              <svg class="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+            </span>
+          </button>
           <div>
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-milk-text">TOEIC 不再拖任何一刻</h1>
             <p class="text-xs sm:text-sm text-milk-muted mt-0.5">34 天個人化作戰計畫（2026/12/29 – 2027/01/31）</p>
@@ -617,6 +625,43 @@
             </label>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主畫面插畫放大檢視 Modal ==================== -->
+  <div id="artwork-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-milk-card w-full max-w-md rounded-2xl border border-milk-border shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-milk-border flex items-center justify-between bg-milk-sub/40">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-milk-text">TOEIC 不再拖任何一刻</h3>
+          <p class="text-[11px] text-milk-muted">抽象線條主題插畫</p>
+        </div>
+        <button id="btn-close-artwork" type="button" aria-label="關閉檢視" class="p-1.5 rounded-lg text-milk-muted hover:bg-milk-sub transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col items-center gap-4 bg-milk-bg/70">
+        <div class="w-full max-w-[340px] aspect-square rounded-2xl overflow-hidden border border-milk-border bg-milk-card shadow-md">
+          <img id="artwork-preview-img" src="./icon.png" alt="TOEIC 不再拖任何一刻 主題插畫" class="w-full h-full object-contain select-none" />
+        </div>
+        <div class="w-full flex flex-wrap items-center justify-center gap-2.5">
+          <button id="btn-save-artwork-album" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-milk-accent hover:bg-milk-accentHover text-white transition-colors shadow-sm flex-1 min-w-[140px]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="btn-save-artwork-label">存到相簿 / 下載</span>
+          </button>
+          <a href="./icon.png" download="TOEIC-不再拖任何一刻-插畫.png" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-milk-card border border-milk-border text-milk-text hover:bg-milk-sub transition-colors">
+            直接下載 PNG
+          </a>
+        </div>
+        <p class="text-[11px] text-milk-muted text-center">手機端點「存到相簿」後於系統選單選「儲存影像」，或直接長按上方圖片存入相簿。</p>
       </div>
     </div>
   </div>
@@ -3124,7 +3169,78 @@
       });
 
       // ---------------------------------------------------------
-      // 17. 初始化應用程式
+      // 17. 主畫面插畫放大檢視與存入相簿
+      // ---------------------------------------------------------
+      const elArtworkModal = document.getElementById('artwork-modal');
+      const elBtnOpenArtwork = document.getElementById('btn-open-artwork');
+      const elBtnCloseArtwork = document.getElementById('btn-close-artwork');
+      const elBtnSaveArtwork = document.getElementById('btn-save-artwork-album');
+
+      function openArtworkModal() {
+        elArtworkModal.classList.remove('hidden');
+        elArtworkModal.classList.add('flex');
+      }
+
+      function closeArtworkModal() {
+        elArtworkModal.classList.add('hidden');
+        elArtworkModal.classList.remove('flex');
+      }
+
+      elBtnOpenArtwork.addEventListener('click', openArtworkModal);
+      elBtnCloseArtwork.addEventListener('click', closeArtworkModal);
+      elArtworkModal.addEventListener('click', (e) => {
+        if (e.target === elArtworkModal) closeArtworkModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !elArtworkModal.classList.contains('hidden')) {
+          closeArtworkModal();
+        }
+      });
+
+      elBtnSaveArtwork.addEventListener('click', async () => {
+        const filename = 'TOEIC-不再拖任何一刻-插畫.png';
+        try {
+          const resp = await fetch('./icon.png');
+          if (!resp.ok) throw new Error('Fetch failed');
+          const blob = await resp.blob();
+          const file = new File([blob], filename, { type: blob.type || 'image/png' });
+
+          // 手機端（iOS Safari / Android Chrome）優先呼叫原生分享選單以直接「儲存影像」進相簿
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'TOEIC 不再拖任何一刻'
+              });
+              showToast('已開啟系統選單，請選擇「儲存影像」存入相簿');
+              return;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === 'AbortError') return;
+            }
+          }
+
+          // 桌面端或不支援 Web Share 檔案時直接下載 PNG
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('已下載插畫圖片');
+        } catch (err) {
+          // 最後備援：直接以原始連結觸發下載
+          const a = document.createElement('a');
+          a.href = './icon.png';
+          a.download = filename;
+          a.click();
+          showToast('已觸發下載插畫');
+        }
+      });
+
+      // ---------------------------------------------------------
+      // 18. 初始化應用程式
       // ---------------------------------------------------------
       updateCountdown();
       updateOverallProgress();
